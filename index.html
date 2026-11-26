@@ -97,8 +97,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 
 <section class="card"><h2>Historial en este celular</h2><p class="hint">Se guarda solo en este navegador. Usa “Copiar para Excel” para pasar los datos al formato.</p><div id="hist"></div></section>
 </main>
-<div class="bar"><button id="bNew">Nuevo</button><button id="bCopy">Copiar para Excel</button><button id="bSave" class="pri">Guardar</button></div>
+<div class="bar"><button id="bNew">Nuevo</button><button id="bCopy">Copiar para Excel</button><button id="bPdf">PDF</button><button id="bSave" class="pri">Guardar</button></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
 {
 const ITEMS=["Número de canastilla","Identificación de variedad","Ubicación de canastillas","Almacenamiento sin raíz máx 12 sem","Almacenamiento con raíz máx 4 sem","Número de bolsas por canastilla","Plástico troquelado","Etiquetas de identificación","Número de esquejes por bolsa","Baja raíz","Torcidos","Clasificación según su grado 1 ó A","Puntas quemadas","Base rajada","Trips","Bases amarillas","Heterosporium","Roseum","Daño mecánico","Babosa"];
@@ -162,6 +164,28 @@ $('bCopy').onclick=async()=>{const r=calc();const L=[["Fecha",S.f.fecha],["Seman
  L.push([],["Total defectuosos",r.tot],["Total observaciones",r.obs],["% defectuosos",r.pct.toFixed(1)+"%"],["Ítem más alto",r.mx?`${r.mx}. ${ITEMS[r.mx-1]}`:""],["Sanidad 1",`${r.s1} (máx ${r.p?.s1??''})`],["Sanidad 2",`${r.s2} (máx ${r.p?.s2??''})`],["Dictamen",S.dict||""],[],["Esquejes por bolsa"],...S.canas.flatMap((c,ci)=>c.bol.map((_,bi)=>[`Canastilla ${ci+1} · Bolsa ${bi+1}`,(c.q||[])[bi]??""])),[],["Fotos de evidencia",(S.fotos||[]).length],...(S.fotos||[]).map((f,i)=>[`Foto ${i+1}`,`${f.ref}: ${f.nota}`]),["Observaciones",S.f.obs],["Firma",S.f.firma]);
  const txt=L.map(x=>x.map(v=>String(v??'').replace(/\t|\n/g,' ')).join('\t')).join('\n');
  try{await navigator.clipboard.writeText(txt);toast('Copiado: pégalo en Excel')}catch(err){toast('No se pudo copiar')}};
+$('bPdf').onclick=()=>{try{
+ if(!window.jspdf){toast('No cargó el generador de PDF');return}
+ const r=calc(),f=S.f,doc=new jspdf.jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth(),G=[31,107,69];
+ doc.setFillColor(...G);doc.rect(0,0,W,24,'F');doc.setTextColor(255);doc.setFontSize(9);doc.text('FLORES UBATÉ S.A.S · MIPE · Basado en QF-1-TP-FO-25 · Versión 2',12,8);
+ doc.setFontSize(14);doc.setFont(undefined,'bold');doc.text('Aseguramiento material vegetal clavel — Recepción',12,17);doc.setFont(undefined,'normal');doc.setTextColor(20);
+ const at=(o)=>doc.autoTable(Object.assign({theme:'grid',styles:{fontSize:9,cellPadding:1.8},headStyles:{fillColor:G},margin:{left:12,right:12}},o));
+ const y=()=>doc.lastAutoTable.finalY+6;
+ at({startY:30,body:[['Fecha',f.fecha,'Semana',f.semana],['Responsable',f.resp,'Variedad',f.var],['Esquejes recibidos',f.esq,'Canastillas recibidas',f.can],['# Bolsas por canastilla',r.p?.b??'','# Canastillas muestra',r.p?.c??'']],columnStyles:{0:{fontStyle:'bold'},2:{fontStyle:'bold'}}});
+ doc.setFontSize(13);doc.setFont(undefined,'bold');doc.setTextColor(...(S.dict=='Rechazado'?[194,24,91]:S.dict=='Segunda muestra'?[161,92,0]:G));doc.text('Dictamen: '+(S.dict||'—'),12,y());doc.setTextColor(20);doc.setFont(undefined,'normal');
+ at({startY:y()+3,head:[['Total defectuosos','Esquejes / observaciones','% defectuosos','Sanidad 1','Sanidad 2','Ítem más alto']],body:[[r.tot,r.obs,r.pct.toFixed(1)+'%',`${r.s1} / máx ${r.p?.s1??''}`,`${r.s2} / máx ${r.p?.s2??''}`,r.mx?`${r.mx}. ${ITEMS[r.mx-1]}`:'—']]});
+ const grp=i=>i<=14?'Calidad':i<=17?'Sanidad 1':'Sanidad 2';
+ at({startY:y(),head:[['Grupo','Ítem','Defectuosos']],body:ITEMS.map((n,i)=>[i+1,n]).filter(x=>x[0]>=10).map(([i,n])=>[grp(i),`${i}. ${n}`,r.cnt[i]]),columnStyles:{2:{halign:'right'}}});
+ const det=[];S.canas.forEach((c,ci)=>c.bol.forEach((b,bi)=>det.push([`C${ci+1} · B${bi+1}`,(c.q||[])[bi]??'',...Array.from({length:11},(_,k)=>b[k+10]||''),bs(b)])));
+ if(det.length)at({startY:y(),head:[['Bolsa','Esq.',...Array.from({length:11},(_,k)=>String(k+10)),'Total']],body:det,styles:{fontSize:8,cellPadding:1.2,halign:'center'}});
+ let yy=y();doc.setFontSize(10);
+ if(f.obs){doc.setFont(undefined,'bold');doc.text('Observaciones',12,yy);doc.setFont(undefined,'normal');const t=doc.splitTextToSize(f.obs,W-24);doc.text(t,12,yy+5);yy+=8+t.length*4.5}
+ const fo=S.fotos||[];if(fo.length){const cw=(W-24-8)/3,ch=cw*0.75;doc.setFont(undefined,'bold');if(yy+ch+14>265){doc.addPage();yy=16}doc.text('Fotos de evidencia',12,yy);doc.setFont(undefined,'normal');yy+=4;
+  fo.forEach((ph,i)=>{const col=i%3;if(col==0&&i){yy+=ch+9}if(yy+ch+8>270){doc.addPage();yy=16}const x=12+col*(cw+4);try{doc.addImage(ph.src,'JPEG',x,yy,cw,ch)}catch(e){}doc.setFontSize(8);doc.text(doc.splitTextToSize(`${i+1}. ${ph.ref}${ph.nota?': '+ph.nota:''}`,cw)[0],x,yy+ch+4);doc.setFontSize(10)});yy+=ch+12}
+ if(yy>255){doc.addPage();yy=20}doc.line(12,yy+10,95,yy+10);doc.text('Firma responsable revisión: '+(f.firma||''),12,yy+15);
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${i} de ${n}`,W-12,272,{align:'right'})}
+ const name=`Aseguramiento_${(f.var||'clavel').replace(/\W+/g,'_')}_${f.fecha||''}.pdf`;
+ doc.save(name);toast('PDF generado')}catch(e){toast('No se pudo generar el PDF')}};
 S=LS.get('draft',null)||blank();load();
 }
 </script></body></html>
