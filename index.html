@@ -113,12 +113,12 @@ let S;
 const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 function blank(){const d=new Date();return{id:Date.now(),f:{fecha:d.toISOString().slice(0,10),semana:isoWeek(d),resp:LS.get('resp',''),var:'',esq:'',can:'',obs:'',firma:LS.get('resp','')},c100:[0,0,0,0,0],canas:[],tab:0}}
 const plan=()=>{const n=+S.f.esq;if(!n)return null;const i=TAB.findIndex(r=>n<=r[0]);return{i,b:TAB[i][1],c:TAB[i][2],s1:TAB[i][3],s2:TAB[i][4]}};
-function fit(){const p=plan();if(!p)return;const nc=p.c;while(S.canas.length<nc)S.canas.push({i6:false,i7:false,bol:[]});S.canas.length=nc;for(const c of S.canas){while(c.bol.length<p.b)c.bol.push([]);c.bol.length=p.b}if(S.tab>=nc)S.tab=0}
-function calc(){const p=plan();const cnt=Array(21).fill(0); for(const c of S.canas){for(const b of c.bol)for(const it of b)if(it>=10)cnt[it]++}
+function fit(){const p=plan();if(!p)return;const nc=p.c;while(S.canas.length<nc)S.canas.push({i6:false,i7:false,bol:[]});S.canas.length=nc;for(const c of S.canas){while(c.bol.length<p.b)c.bol.push({});c.bol.length=p.b;c.bol=c.bol.map(b=>Array.isArray(b)?Object.fromEntries(b.filter(x=>x>=10).map(x=>[x,1])):b)}if(S.tab>=nc)S.tab=0}
+function calc(){const p=plan();const cnt=Array(21).fill(0); for(const c of S.canas){for(const b of c.bol)for(const it in b)if(+it>=10)cnt[it]+=+b[it]||0}
  const tot=cnt.reduce((a,b)=>a+b,0),nb=S.canas.length*(p?p.b:0);
- const obs=nb*11;
+ const esqT=S.canas.reduce((a,c)=>a+(c.q||[]).reduce((x,y)=>x+(+y||0),0),0),obs=esqT||nb*11;
  const s1=cnt[15]+cnt[16]+cnt[17],s2=cnt[18]+cnt[19]+cnt[20];let mx=0;for(let i=10;i<=20;i++)if(cnt[i]>cnt[mx]||!mx&&cnt[i])mx=i;
- return{cnt,tot,obs,pct:obs?tot/obs*100:0,s1,s2,mx:cnt[mx]?mx:0,p}}
+ return{cnt,tot,obs,esqT,pct:obs?tot/obs*100:0,s1,s2,mx:cnt[mx]?mx:0,p}}
 function render(){fit();const p=plan();
  $('rango').textContent=p?`Rango: ${RL[p.i]} esquejes a revisar.`:'Ingresa los esquejes recibidos para calcular la muestra.';
  $('mB').textContent=p?p.b:'–';$('mC').textContent=p?p.c:'–';$('mS1').textContent=p?p.s1:'–';$('mS2').textContent=p?p.s2:'–';
@@ -130,18 +130,19 @@ $('foto').addEventListener('change',async e=>{const fs=[...e.target.files];e.tar
 $('canv').addEventListener('input',e=>{const q=e.target.dataset.q;if(q==null)return;const c=S.canas[S.tab];(c.q=c.q||[])[q]=e.target.value;draft()});
 $('fotos').addEventListener('input',e=>{const d=e.target.dataset;if(d.fn!=null)S.fotos[d.fn].nota=e.target.value;else if(d.fs!=null)S.fotos[d.fs].ref=e.target.value;else return;draft()});
 $('fotos').addEventListener('change',e=>{const d=e.target.dataset;if(d.fs!=null){S.fotos[d.fs].ref=e.target.value;draft()}});
+const bs=b=>Object.entries(b).reduce((a,[k,v])=>a+(+k>=10?+v||0:0),0);
 function renderCan(){if(!S.canas.length){$('tabs').innerHTML='';$('canv').innerHTML='<p class="hint">Primero ingresa los esquejes recibidos.</p>';return}
- $('tabs').innerHTML=S.canas.map((c,i)=>{const d=c.bol.reduce((a,b)=>a+b.filter(x=>x>=10).length,0);return`<button data-t="${i}" class="${i==S.tab?'on':''}">Canastilla ${i+1}${d?`<span class="d">${d}</span>`:''}</button>`}).join('');
+ $('tabs').innerHTML=S.canas.map((c,i)=>{const d=c.bol.reduce((a,b)=>a+bs(b),0);return`<button data-t="${i}" class="${i==S.tab?'on':''}">Canastilla ${i+1}${d?`<span class="d">${d}</span>`:''}</button>`}).join('');
  const c=S.canas[S.tab];
  $('canv').innerHTML=`<div class="grp">Canastilla ${S.tab+1}</div>`+
- c.bol.map((b,bi)=>`<div class="bolsa"><h3>Bolsa ${bi+1}<span style="color:var(--pink)">${b.filter(x=>x>=10).length?b.filter(x=>x>=10).length+' def.':''}</span></h3>`+`<label style="margin-top:4px">9. Número de esquejes en la bolsa<input type="number" inputmode="numeric" min="0" data-q="${bi}" value="${esc((c.q||[])[bi]??'')}" placeholder="Escribe la cantidad"></label>`+GRP.map(([g,its])=>`<div class="grp">${g}</div><div class="chips">${its.map(it=>`<button class="chip ${b.includes(it)?'on':''}" data-b="${bi}" data-i="${it}">${it}. ${ITEMS[it-1]}</button>`).join('')}</div>`).join('')+`</div>`).join('')}
+ c.bol.map((b,bi)=>`<div class="bolsa"><h3>Bolsa ${bi+1}<span style="color:var(--pink)">${bs(b)?bs(b)+' def.':''}</span></h3>`+`<label style="margin-top:4px">9. Número de esquejes en la bolsa<input type="number" inputmode="numeric" min="0" data-q="${bi}" value="${esc((c.q||[])[bi]??'')}" placeholder="Escribe la cantidad"></label>`+GRP.map(([g,its])=>`<div class="grp">${g}</div>${its.map(it=>`<div class="row"><div><b>${it}.</b> ${ITEMS[it-1]}</div><div class="step"><button data-bm="${bi}" data-i="${it}" aria-label="Restar">−</button><output style="color:${b[it]?'var(--pink)':'inherit'}">${b[it]||0}</output><button data-bp="${bi}" data-i="${it}" aria-label="Sumar">+</button></div></div>`).join('')}`).join('')+`</div>`).join('')}
 function renderVerd(){const r=calc(),v=$('verd');if(!r.p){v.className='verd';v.innerHTML='<h2>Dictamen</h2><p class="hint">Aparecerá al ingresar los datos del lote.</p>';return}
  let cls='',t='Aprobado',why=[];
  if(r.s1>r.p.s1){cls='w';t='Segunda muestra';why.push(`Sanidad 1 (ítems 15–17): ${r.s1} defectos, supera el límite de ${r.p.s1}. Realiza una segunda muestra.`)}else why.push(`Sanidad 1: ${r.s1} de máx. ${r.p.s1}.`);
  if(r.s2>r.p.s2){cls='r';t='Rechazado';why.push(`Sanidad 2 (ítems 18–20): ${r.s2} defectos, supera el límite de ${r.p.s2}.`)}else why.push(`Sanidad 2: ${r.s2} de máx. ${r.p.s2}.`);
  if(r.mx)why.push(`Ítem más alto: ${r.mx}. ${ITEMS[r.mx-1]} (${r.cnt[r.mx]}).`);
  v.className='verd '+cls;S.dict=t;
- v.innerHTML=`<label>Dictamen</label><div class="big">${t}</div><div class="kpis"><div><b>${r.tot}</b><span>Total defectuosos</span></div><div><b>${r.obs}</b><span>Total observaciones</span></div><div><b>${r.pct.toFixed(1)}%</b><span>Defectuosos</span></div></div><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`}
+ v.innerHTML=`<label>Dictamen</label><div class="big">${t}</div><div class="kpis"><div><b>${r.tot}</b><span>Total defectuosos</span></div><div><b>${r.obs}</b><span>${r.esqT?'Esquejes revisados':'Total observaciones'}</span></div><div><b>${r.pct.toFixed(1)}%</b><span>Defectuosos</span></div></div><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`}
 function renderHist(){const h=LS.get('hist',[]);$('hist').innerHTML=h.length?`<table><thead><tr><th>Fecha</th><th>Variedad</th><th>Dictamen</th><th></th></tr></thead><tbody>${h.map((x,i)=>`<tr><td>${esc(x.f.fecha)}</td><td>${esc(x.f.var)}</td><td>${esc(x.dict)}</td><td><button class="btn" style="min-height:38px" data-o="${i}">Abrir</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Aún no hay registros guardados.</p>'}
 function load(){F.forEach(k=>$(k).value=S.f[k]??'');render()}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
@@ -150,7 +151,7 @@ F.forEach(k=>$(k).addEventListener('input',e=>{S.f[k]=e.target.value;if(k=='fech
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.t!=null){S.tab=+d.t;renderCan()}
  else if(d.c){S.canas[S.tab][d.c]=!S.canas[S.tab][d.c];renderCan();renderVerd()}
- else if(d.b!=null){const a=S.canas[S.tab].bol[d.b],it=+d.i,k=a.indexOf(it);k<0?a.push(it):a.splice(k,1);renderCan();renderVerd()}
+ else if(d.bp!=null||d.bm!=null){const b=S.canas[S.tab].bol[d.bp??d.bm],it=d.i,y=scrollY;b[it]=Math.max(0,(b[it]||0)+(d.bp!=null?1:-1));renderCan();renderVerd();scrollTo(0,y)}
  else if(d.fd!=null){S.fotos.splice(+d.fd,1);renderFotos()}
  else if(d.o!=null){S=JSON.parse(JSON.stringify(LS.get('hist',[])[d.o]));load();scrollTo(0,0);toast('Registro abierto')}
  else return;draft()});
