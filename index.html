@@ -102,7 +102,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 <script>
 {
 const ITEMS=["Número de canastilla","Identificación de variedad","Ubicación de canastillas","Almacenamiento sin raíz máx 12 sem","Almacenamiento con raíz máx 4 sem","Número de bolsas por canastilla","Plástico troquelado","Etiquetas de identificación","Número de esquejes por bolsa","Baja raíz","Torcidos","Clasificación según su grado 1 ó A","Puntas quemadas","Base rajada","Trips","Bases amarillas","Heterosporium","Roseum","Daño mecánico","Babosa"];
-const GRP=[["Defecto ítem 9",[9]],["Calidad",[10,11,12,13,14]],["Sanidad 1",[15,16,17]],["Sanidad 2",[18,19,20]]];
+const GRP=[["Calidad",[10,11,12,13,14]],["Sanidad 1",[15,16,17]],["Sanidad 2",[18,19,20]]];
 const TAB=[[500,2,1,1,0],[1200,3,2,1,1],[3200,5,3,2,1],[9000,7,4,3,2],[18000,11,5,5,3],[36000,15,6,7,4],[72000,19,7,9,5],[110000,23,8,10,6],[150000,27,9,12,6],[Infinity,34,10,15,8]];
 const RL=["Menos de 500","501 a 1.200","1.201 a 3.200","3.201 a 9.000","9.001 a 18.000","18.001 a 36.000","36.001 a 72.000","72.001 a 110.000","110.001 a 150.000","Más de 150.001"];
 const $=id=>document.getElementById(id);
@@ -114,10 +114,10 @@ const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDa
 function blank(){const d=new Date();return{id:Date.now(),f:{fecha:d.toISOString().slice(0,10),semana:isoWeek(d),resp:LS.get('resp',''),var:'',esq:'',can:'',obs:'',firma:LS.get('resp','')},c100:[0,0,0,0,0],canas:[],tab:0}}
 const plan=()=>{const n=+S.f.esq;if(!n)return null;const i=TAB.findIndex(r=>n<=r[0]);return{i,b:TAB[i][1],c:TAB[i][2],s1:TAB[i][3],s2:TAB[i][4]}};
 function fit(){const p=plan();if(!p)return;const nc=p.c;while(S.canas.length<nc)S.canas.push({i6:false,i7:false,bol:[]});S.canas.length=nc;for(const c of S.canas){while(c.bol.length<p.b)c.bol.push([]);c.bol.length=p.b}if(S.tab>=nc)S.tab=0}
-function calc(){const p=plan();const cnt=Array(21).fill(0); for(const c of S.canas){for(const b of c.bol)for(const it of b)if(it>=9)cnt[it]++}
+function calc(){const p=plan();const cnt=Array(21).fill(0); for(const c of S.canas){for(const b of c.bol)for(const it of b)if(it>=10)cnt[it]++}
  const tot=cnt.reduce((a,b)=>a+b,0),nb=S.canas.length*(p?p.b:0);
- const obs=nb*12;
- const s1=cnt[15]+cnt[16]+cnt[17],s2=cnt[18]+cnt[19]+cnt[20];let mx=0;for(let i=9;i<=20;i++)if(cnt[i]>cnt[mx]||!mx&&cnt[i])mx=i;
+ const obs=nb*11;
+ const s1=cnt[15]+cnt[16]+cnt[17],s2=cnt[18]+cnt[19]+cnt[20];let mx=0;for(let i=10;i<=20;i++)if(cnt[i]>cnt[mx]||!mx&&cnt[i])mx=i;
  return{cnt,tot,obs,pct:obs?tot/obs*100:0,s1,s2,mx:cnt[mx]?mx:0,p}}
 function render(){fit();const p=plan();
  $('rango').textContent=p?`Rango: ${RL[p.i]} esquejes a revisar.`:'Ingresa los esquejes recibidos para calcular la muestra.';
@@ -131,10 +131,10 @@ $('canv').addEventListener('input',e=>{const q=e.target.dataset.q;if(q==null)ret
 $('fotos').addEventListener('input',e=>{const d=e.target.dataset;if(d.fn!=null)S.fotos[d.fn].nota=e.target.value;else if(d.fs!=null)S.fotos[d.fs].ref=e.target.value;else return;draft()});
 $('fotos').addEventListener('change',e=>{const d=e.target.dataset;if(d.fs!=null){S.fotos[d.fs].ref=e.target.value;draft()}});
 function renderCan(){if(!S.canas.length){$('tabs').innerHTML='';$('canv').innerHTML='<p class="hint">Primero ingresa los esquejes recibidos.</p>';return}
- $('tabs').innerHTML=S.canas.map((c,i)=>{const d=c.bol.reduce((a,b)=>a+b.length,0);return`<button data-t="${i}" class="${i==S.tab?'on':''}">Canastilla ${i+1}${d?`<span class="d">${d}</span>`:''}</button>`}).join('');
+ $('tabs').innerHTML=S.canas.map((c,i)=>{const d=c.bol.reduce((a,b)=>a+b.filter(x=>x>=10).length,0);return`<button data-t="${i}" class="${i==S.tab?'on':''}">Canastilla ${i+1}${d?`<span class="d">${d}</span>`:''}</button>`}).join('');
  const c=S.canas[S.tab];
  $('canv').innerHTML=`<div class="grp">Canastilla ${S.tab+1}</div>`+
- c.bol.map((b,bi)=>`<div class="bolsa"><h3>Bolsa ${bi+1}<span style="color:var(--pink)">${b.length?b.length+' def.':''}</span></h3>`+`<label style="margin-top:4px">9. Número de esquejes en la bolsa<input type="number" inputmode="numeric" min="0" data-q="${bi}" value="${esc((c.q||[])[bi]??'')}" placeholder="Escribe la cantidad"></label>`+GRP.map(([g,its])=>`<div class="grp">${g}</div><div class="chips">${its.map(it=>`<button class="chip ${b.includes(it)?'on':''}" data-b="${bi}" data-i="${it}">${it}. ${ITEMS[it-1]}</button>`).join('')}</div>`).join('')+`</div>`).join('')}
+ c.bol.map((b,bi)=>`<div class="bolsa"><h3>Bolsa ${bi+1}<span style="color:var(--pink)">${b.filter(x=>x>=10).length?b.filter(x=>x>=10).length+' def.':''}</span></h3>`+`<label style="margin-top:4px">9. Número de esquejes en la bolsa<input type="number" inputmode="numeric" min="0" data-q="${bi}" value="${esc((c.q||[])[bi]??'')}" placeholder="Escribe la cantidad"></label>`+GRP.map(([g,its])=>`<div class="grp">${g}</div><div class="chips">${its.map(it=>`<button class="chip ${b.includes(it)?'on':''}" data-b="${bi}" data-i="${it}">${it}. ${ITEMS[it-1]}</button>`).join('')}</div>`).join('')+`</div>`).join('')}
 function renderVerd(){const r=calc(),v=$('verd');if(!r.p){v.className='verd';v.innerHTML='<h2>Dictamen</h2><p class="hint">Aparecerá al ingresar los datos del lote.</p>';return}
  let cls='',t='Aprobado',why=[];
  if(r.s1>r.p.s1){cls='w';t='Segunda muestra';why.push(`Sanidad 1 (ítems 15–17): ${r.s1} defectos, supera el límite de ${r.p.s1}. Realiza una segunda muestra.`)}else why.push(`Sanidad 1: ${r.s1} de máx. ${r.p.s1}.`);
@@ -157,7 +157,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
 $('bNew').onclick=()=>{S=blank();load();draft();scrollTo(0,0);toast('Nuevo aseguramiento')};
 $('bSave').onclick=()=>{if(!S.f.esq||!S.f.var){toast('Falta variedad o esquejes');return}const h=LS.get('hist',[]);const i=h.findIndex(x=>x.id==S.id);i<0?h.unshift(JSON.parse(JSON.stringify(S))):h[i]=JSON.parse(JSON.stringify(S));LS.set('resp',S.f.resp);toast(LS.set('hist',h.slice(0,200))?'Guardado':'Sin espacio: borra fotos de registros viejos');renderHist()};
 $('bCopy').onclick=async()=>{const r=calc();const L=[["Fecha",S.f.fecha],["Semana",S.f.semana],["Responsable",S.f.resp],["Variedad",S.f.var],["Esquejes recibidos",S.f.esq],["Canastillas recibidas",S.f.can],["# Bolsas muestra",r.p?.b],["# Canastillas muestra",r.p?.c],[],["Ítem","Defectuosos"]];
- ITEMS.forEach((n,i)=>{if(i>=8)L.push([`${i+1}. ${n}`,r.cnt[i+1]])});
+ ITEMS.forEach((n,i)=>{if(i>=9)L.push([`${i+1}. ${n}`,r.cnt[i+1]])});
  L.push([],["Total defectuosos",r.tot],["Total observaciones",r.obs],["% defectuosos",r.pct.toFixed(1)+"%"],["Ítem más alto",r.mx?`${r.mx}. ${ITEMS[r.mx-1]}`:""],["Sanidad 1",`${r.s1} (máx ${r.p?.s1??''})`],["Sanidad 2",`${r.s2} (máx ${r.p?.s2??''})`],["Dictamen",S.dict||""],[],["Esquejes por bolsa"],...S.canas.flatMap((c,ci)=>c.bol.map((_,bi)=>[`Canastilla ${ci+1} · Bolsa ${bi+1}`,(c.q||[])[bi]??""])),[],["Fotos de evidencia",(S.fotos||[]).length],...(S.fotos||[]).map((f,i)=>[`Foto ${i+1}`,`${f.ref}: ${f.nota}`]),["Observaciones",S.f.obs],["Firma",S.f.firma]);
  const txt=L.map(x=>x.map(v=>String(v??'').replace(/\t|\n/g,' ')).join('\t')).join('\n');
  try{await navigator.clipboard.writeText(txt);toast('Copiado: pégalo en Excel')}catch(err){toast('No se pudo copiar')}};
