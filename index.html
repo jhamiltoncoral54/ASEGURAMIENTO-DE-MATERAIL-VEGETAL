@@ -81,9 +81,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 <section class="card"><h2>Plan de muestreo</h2><p class="hint" id="rango">Ingresa los esquejes recibidos para calcular la muestra.</p>
 <div class="samp"><div><b id="mB">–</b><span># bolsas por canastilla</span></div><div><b id="mC">–</b><span># canastillas</span></div><div><b id="mS1">–</b><span>Rechazo sanidad 1</span></div><div><b id="mS2">–</b><span>Rechazo sanidad 2</span></div></div></section>
 
-<section class="card"><h2>Ítems 1 a 5 · 100% de canastillas</h2><p class="hint">Cuenta las canastillas con defecto en cada ítem.</p><div id="g100"></div></section>
-
-<section class="card"><h2>Muestra por canastilla</h2><p class="hint">Ítems 6–7 por canastilla; ítems 8–20 por bolsa. Toca un defecto para marcarlo.</p>
+<section class="card"><h2>Muestra por canastilla</h2><p class="hint">Ítems 9 a 20 por bolsa. Toca un defecto para marcarlo.</p>
 <div class="tabs" id="tabs"></div><div id="canv"></div></section>
 
 <section id="verd" class="verd"></section>
@@ -104,7 +102,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 <script>
 {
 const ITEMS=["Número de canastilla","Identificación de variedad","Ubicación de canastillas","Almacenamiento sin raíz máx 12 sem","Almacenamiento con raíz máx 4 sem","Número de bolsas por canastilla","Plástico troquelado","Etiquetas de identificación","Número de esquejes por bolsa","Baja raíz","Torcidos","Clasificación según su grado 1 ó A","Puntas quemadas","Base rajada","Trips","Bases amarillas","Heterosporium","Roseum","Daño mecánico","Babosa"];
-const GRP=[["Bolsa",[8,9]],["Calidad",[10,11,12,13,14]],["Sanidad 1",[15,16,17]],["Sanidad 2",[18,19,20]]];
+const GRP=[["Bolsa",[9]],["Calidad",[10,11,12,13,14]],["Sanidad 1",[15,16,17]],["Sanidad 2",[18,19,20]]];
 const TAB=[[500,2,1,1,0],[1200,3,2,1,1],[3200,5,3,2,1],[9000,7,4,3,2],[18000,11,5,5,3],[36000,15,6,7,4],[72000,19,7,9,5],[110000,23,8,10,6],[150000,27,9,12,6],[Infinity,34,10,15,8]];
 const RL=["Menos de 500","501 a 1.200","1.201 a 3.200","3.201 a 9.000","9.001 a 18.000","18.001 a 36.000","36.001 a 72.000","72.001 a 110.000","110.001 a 150.000","Más de 150.001"];
 const $=id=>document.getElementById(id);
@@ -116,16 +114,14 @@ const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDa
 function blank(){const d=new Date();return{id:Date.now(),f:{fecha:d.toISOString().slice(0,10),semana:isoWeek(d),resp:LS.get('resp',''),var:'',esq:'',can:'',obs:'',firma:LS.get('resp','')},c100:[0,0,0,0,0],canas:[],tab:0}}
 const plan=()=>{const n=+S.f.esq;if(!n)return null;const i=TAB.findIndex(r=>n<=r[0]);return{i,b:TAB[i][1],c:TAB[i][2],s1:TAB[i][3],s2:TAB[i][4]}};
 function fit(){const p=plan();if(!p)return;const nc=p.c;while(S.canas.length<nc)S.canas.push({i6:false,i7:false,bol:[]});S.canas.length=nc;for(const c of S.canas){while(c.bol.length<p.b)c.bol.push([]);c.bol.length=p.b}if(S.tab>=nc)S.tab=0}
-function calc(){const p=plan();const cnt=Array(21).fill(0);S.c100.forEach((v,i)=>cnt[i+1]=v);
- for(const c of S.canas){if(c.i6)cnt[6]++;if(c.i7)cnt[7]++;for(const b of c.bol)for(const it of b)cnt[it]++}
+function calc(){const p=plan();const cnt=Array(21).fill(0); for(const c of S.canas){for(const b of c.bol)for(const it of b)if(it>=9)cnt[it]++}
  const tot=cnt.reduce((a,b)=>a+b,0),nb=S.canas.length*(p?p.b:0);
- const obs=(+S.f.can||0)*5+S.canas.length*2+nb*13;
- const s1=cnt[15]+cnt[16]+cnt[17],s2=cnt[18]+cnt[19]+cnt[20];let mx=0;for(let i=1;i<=20;i++)if(cnt[i]>cnt[mx]||!mx&&cnt[i])mx=i;
+ const obs=nb*12;
+ const s1=cnt[15]+cnt[16]+cnt[17],s2=cnt[18]+cnt[19]+cnt[20];let mx=0;for(let i=9;i<=20;i++)if(cnt[i]>cnt[mx]||!mx&&cnt[i])mx=i;
  return{cnt,tot,obs,pct:obs?tot/obs*100:0,s1,s2,mx:cnt[mx]?mx:0,p}}
 function render(){fit();const p=plan();
  $('rango').textContent=p?`Rango: ${RL[p.i]} esquejes a revisar.`:'Ingresa los esquejes recibidos para calcular la muestra.';
  $('mB').textContent=p?p.b:'–';$('mC').textContent=p?p.c:'–';$('mS1').textContent=p?p.s1:'–';$('mS2').textContent=p?p.s2:'–';
- $('g100').innerHTML=S.c100.map((v,i)=>`<div class="row"><div><b>${i+1}.</b> ${ITEMS[i]}</div><div class="step"><button data-m="${i}" aria-label="Restar">−</button><output>${v}</output><button data-p="${i}" aria-label="Sumar">+</button></div></div>`).join('');
  renderCan();renderVerd();renderHist();renderFotos()}
 function renderFotos(){S.fotos=S.fotos||[];const opts=['General',...S.canas.map((_,i)=>'Canastilla '+(i+1))];
  $('fotos').innerHTML=S.fotos.map((f,i)=>`<div class="foto"><img src="${esc(f.src)}" alt="Evidencia ${i+1}"><div><select data-fs="${i}" aria-label="Ubicación">${opts.map(o=>`<option ${o==f.ref?'selected':''}>${o}</option>`).join('')}</select><input data-fn="${i}" placeholder="Nota (ej. trips bolsa 2)" value="${esc(f.nota)}"><button data-fd="${i}">Quitar</button></div></div>`).join('')||'<p class="hint" style="grid-column:1/-1">Sin fotos todavía.</p>'}
@@ -134,9 +130,9 @@ $('foto').addEventListener('change',async e=>{const fs=[...e.target.files];e.tar
 $('fotos').addEventListener('input',e=>{const d=e.target.dataset;if(d.fn!=null)S.fotos[d.fn].nota=e.target.value;else if(d.fs!=null)S.fotos[d.fs].ref=e.target.value;else return;draft()});
 $('fotos').addEventListener('change',e=>{const d=e.target.dataset;if(d.fs!=null){S.fotos[d.fs].ref=e.target.value;draft()}});
 function renderCan(){if(!S.canas.length){$('tabs').innerHTML='';$('canv').innerHTML='<p class="hint">Primero ingresa los esquejes recibidos.</p>';return}
- $('tabs').innerHTML=S.canas.map((c,i)=>{const d=(c.i6?1:0)+(c.i7?1:0)+c.bol.reduce((a,b)=>a+b.length,0);return`<button data-t="${i}" class="${i==S.tab?'on':''}">Canastilla ${i+1}${d?`<span class="d">${d}</span>`:''}</button>`}).join('');
+ $('tabs').innerHTML=S.canas.map((c,i)=>{const d=c.bol.reduce((a,b)=>a+b.length,0);return`<button data-t="${i}" class="${i==S.tab?'on':''}">Canastilla ${i+1}${d?`<span class="d">${d}</span>`:''}</button>`}).join('');
  const c=S.canas[S.tab];
- $('canv').innerHTML=`<div class="grp">Canastilla ${S.tab+1}</div><div class="chips"><button class="chip ${c.i6?'on':''}" data-c="i6">6. ${ITEMS[5]}</button><button class="chip ${c.i7?'on':''}" data-c="i7">7. ${ITEMS[6]}</button></div>`+
+ $('canv').innerHTML=`<div class="grp">Canastilla ${S.tab+1}</div>`+
  c.bol.map((b,bi)=>`<div class="bolsa"><h3>Bolsa ${bi+1}<span style="color:var(--pink)">${b.length?b.length+' def.':''}</span></h3>`+GRP.map(([g,its])=>`<div class="grp">${g}</div><div class="chips">${its.map(it=>`<button class="chip ${b.includes(it)?'on':''}" data-b="${bi}" data-i="${it}">${it}. ${ITEMS[it-1]}</button>`).join('')}</div>`).join('')+`</div>`).join('')}
 function renderVerd(){const r=calc(),v=$('verd');if(!r.p){v.className='verd';v.innerHTML='<h2>Dictamen</h2><p class="hint">Aparecerá al ingresar los datos del lote.</p>';return}
  let cls='',t='Aprobado',why=[];
@@ -151,9 +147,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 const draft=()=>LS.set('draft',S);
 F.forEach(k=>$(k).addEventListener('input',e=>{S.f[k]=e.target.value;if(k=='fecha'&&e.target.value){S.f.semana=isoWeek(new Date(e.target.value+'T12:00'));$('semana').value=S.f.semana}if(k=='esq'||k=='can')render();else renderVerd();draft()}));
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.p!=null){S.c100[d.p]=Math.min(S.c100[d.p]+1,+S.f.can||999);render()}
- else if(d.m!=null){S.c100[d.m]=Math.max(0,S.c100[d.m]-1);render()}
- else if(d.t!=null){S.tab=+d.t;renderCan()}
+ if(d.t!=null){S.tab=+d.t;renderCan()}
  else if(d.c){S.canas[S.tab][d.c]=!S.canas[S.tab][d.c];renderCan();renderVerd()}
  else if(d.b!=null){const a=S.canas[S.tab].bol[d.b],it=+d.i,k=a.indexOf(it);k<0?a.push(it):a.splice(k,1);renderCan();renderVerd()}
  else if(d.fd!=null){S.fotos.splice(+d.fd,1);renderFotos()}
@@ -162,7 +156,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
 $('bNew').onclick=()=>{S=blank();load();draft();scrollTo(0,0);toast('Nuevo aseguramiento')};
 $('bSave').onclick=()=>{if(!S.f.esq||!S.f.var){toast('Falta variedad o esquejes');return}const h=LS.get('hist',[]);const i=h.findIndex(x=>x.id==S.id);i<0?h.unshift(JSON.parse(JSON.stringify(S))):h[i]=JSON.parse(JSON.stringify(S));LS.set('resp',S.f.resp);toast(LS.set('hist',h.slice(0,200))?'Guardado':'Sin espacio: borra fotos de registros viejos');renderHist()};
 $('bCopy').onclick=async()=>{const r=calc();const L=[["Fecha",S.f.fecha],["Semana",S.f.semana],["Responsable",S.f.resp],["Variedad",S.f.var],["Esquejes recibidos",S.f.esq],["Canastillas recibidas",S.f.can],["# Bolsas muestra",r.p?.b],["# Canastillas muestra",r.p?.c],[],["Ítem","Defectuosos"]];
- ITEMS.forEach((n,i)=>L.push([`${i+1}. ${n}`,r.cnt[i+1]]));
+ ITEMS.forEach((n,i)=>{if(i>=8)L.push([`${i+1}. ${n}`,r.cnt[i+1]])});
  L.push([],["Total defectuosos",r.tot],["Total observaciones",r.obs],["% defectuosos",r.pct.toFixed(1)+"%"],["Ítem más alto",r.mx?`${r.mx}. ${ITEMS[r.mx-1]}`:""],["Sanidad 1",`${r.s1} (máx ${r.p?.s1??''})`],["Sanidad 2",`${r.s2} (máx ${r.p?.s2??''})`],["Dictamen",S.dict||""],["Fotos de evidencia",(S.fotos||[]).length],...(S.fotos||[]).map((f,i)=>[`Foto ${i+1}`,`${f.ref}: ${f.nota}`]),["Observaciones",S.f.obs],["Firma",S.f.firma]);
  const txt=L.map(x=>x.map(v=>String(v??'').replace(/\t|\n/g,' ')).join('\t')).join('\n');
  try{await navigator.clipboard.writeText(txt);toast('Copiado: pégalo en Excel')}catch(err){toast('No se pudo copiar')}};
