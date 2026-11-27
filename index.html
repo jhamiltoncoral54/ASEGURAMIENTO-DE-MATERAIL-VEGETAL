@@ -68,7 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 </style></head><body>
 <header><div class="wrap"><small>Flores Ubaté S.A.S · MIPE · basado en QF-1-TP-FO-25 · Versión 2</small><h1>Aseguramiento material vegetal clavel — recepción</h1></div></header>
 <main class="wrap">
-<section class="card"><h2>Datos del lote</h2>
+<section class="card"><h2>Datos del aseguramiento</h2>
 <div class="grid">
 <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
 <div><label for="semana">Semana</label><input id="semana" type="number" inputmode="numeric"></div>
@@ -77,6 +77,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 <div><label for="esq">Esquejes recibidos</label><input id="esq" type="number" inputmode="numeric" min="0"></div>
 <div><label for="can">Canastillas recibidas</label><input id="can" type="number" inputmode="numeric" min="0"></div>
 </div></section>
+
+<section class="card"><h2>Variedades del reporte</h2><p class="hint">Cada variedad tiene su propio muestreo, inspección, fotos y dictamen. El PDF trae un reporte por variedad y al final el consolidado de todas.</p><div class="tabs" id="vtabs"></div></section>
 
 <section class="card"><h2>Plan de muestreo</h2><p class="hint" id="rango">Ingresa los esquejes recibidos para calcular la muestra.</p>
 <div class="samp"><div><b id="mB">–</b><span># bolsas por canastilla</span></div><div><b id="mC">–</b><span># canastillas</span></div><div><b id="mS1">–</b><span>Rechazo sanidad 1</span></div><div><b id="mS2">–</b><span>Rechazo sanidad 2</span></div></div></section>
@@ -113,7 +115,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const F=["fecha","semana","resp","var","esq","can","obs","firma"];
-let S;
+let S,R;const SH=['fecha','semana','resp','obs','firma'];
 const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 function blank(){const d=new Date();return{id:Date.now(),f:{fecha:d.toISOString().slice(0,10),semana:isoWeek(d),resp:LS.get('resp',''),var:'',esq:'',can:'',obs:'',firma:LS.get('resp','')},c100:[0,0,0,0,0],canas:[],tab:0}}
 const plan=()=>{const n=+S.f.esq;if(!n)return null;const i=TAB.findIndex(r=>n<=r[0]);return{i,b:TAB[i][1],c:TAB[i][2],s1:TAB[i][3],s2:TAB[i][4]}};
@@ -148,36 +150,43 @@ function renderVerd(){const r=calc(),v=$('verd');if(!r.p){v.className='verd';v.i
  if(r.mx)why.push(`Ítem más alto: ${r.mx}. ${ITEMS[r.mx-1]} (${r.cnt[r.mx]}).`);
  v.className='verd '+cls;S.dict=t;
  v.innerHTML=`<label>Dictamen</label><div class="big">${t}</div><div class="kpis"><div><b>${r.tot}</b><span>Total defectuosos</span></div><div><b>${r.obs}</b><span>${r.esqT?'Esquejes revisados':'Total observaciones'}</span></div><div><b>${r.pct.toFixed(1)}%</b><span>Defectuosos</span></div></div><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`}
-function renderHist(){const h=LS.get('hist',[]);$('hist').innerHTML=h.length?`<table><thead><tr><th>Fecha</th><th>Variedad</th><th>Dictamen</th><th></th></tr></thead><tbody>${h.map((x,i)=>`<tr><td>${esc(x.f.fecha)}</td><td>${esc(x.f.var)}</td><td>${esc(x.dict)}</td><td><button class="btn" style="min-height:38px" data-o="${i}">Abrir</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Aún no hay registros guardados.</p>'}
-function load(){F.forEach(k=>$(k).value=S.f[k]??'');render()}
+function renderHist(){const h=LS.get('hist',[]);$('hist').innerHTML=h.length?`<table><thead><tr><th>Fecha</th><th>Variedades</th><th>Dictamen</th><th></th></tr></thead><tbody>${h.map((x,i)=>{const v=x.vs||[x];return`<tr><td>${esc(v[0].f.fecha)}</td><td>${esc(v.map(y=>y.f.var).join(', '))}</td><td>${esc(v.map(y=>y.dict||'—').join(', '))}</td><td><button class="btn" style="min-height:38px" data-o="${i}">Abrir</button></td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Aún no hay registros guardados.</p>'}
+function load(){F.forEach(k=>$(k).value=S.f[k]??'');render();renderV()}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
-const draft=()=>LS.set('draft',S);
-F.forEach(k=>$(k).addEventListener('input',e=>{S.f[k]=e.target.value;if(k=='fecha'&&e.target.value){S.f.semana=isoWeek(new Date(e.target.value+'T12:00'));$('semana').value=S.f.semana}if(k=='esq'||k=='can')render();else renderVerd();draft()}));
+const draft=()=>LS.set('draft',R);
+const newR=()=>({id:Date.now(),vs:[blank()],cur:0});
+const toR=x=>x?(x.vs?x:{id:x.id,vs:[x],cur:0}):newR();
+const setR=x=>{R=toR(x);if(R.cur>=R.vs.length)R.cur=0;S=R.vs[R.cur]};
+const DC={'Aprobado':'#1f6b45','Segunda muestra':'#a15c00','Rechazado':'#c2185b'};
+function renderV(){$('vtabs').innerHTML=R.vs.map((v,i)=>`<button data-v="${i}" class="${i==R.cur?'on':''}">${esc(v.f.var||'Variedad '+(i+1))}${v.dict&&v.f.esq?`<span class="d" style="background:${DC[v.dict]}">${v.dict[0]}</span>`:''}</button>`).join('')+'<button data-va="1">+ Agregar variedad</button>'+(R.vs.length>1?'<button data-vr="1" style="color:var(--pink)">Quitar esta</button>':'')}
+F.forEach(k=>$(k).addEventListener('input',e=>{S.f[k]=e.target.value;if(k=='fecha'&&e.target.value){S.f.semana=isoWeek(new Date(e.target.value+'T12:00'));$('semana').value=S.f.semana}if(SH.includes(k))R.vs.forEach(v=>{for(const j of SH)v.f[j]=S.f[j]});if(k=='var')renderV();if(k=='esq'||k=='can')render();else renderVerd();renderV();draft()}));
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.t!=null){S.tab=+d.t;renderCan()}
  else if(d.c){S.canas[S.tab][d.c]=!S.canas[S.tab][d.c];renderCan();renderVerd()}
  else if(d.bp!=null||d.bm!=null){const b=S.canas[S.tab].bol[d.bp??d.bm],it=d.i,y=scrollY;b[it]=Math.max(0,(b[it]||0)+(d.bp!=null?1:-1));renderCan();renderVerd();scrollTo(0,y)}
  else if(d.fd!=null){S.fotos.splice(+d.fd,1);renderFotos()}
- else if(d.o!=null){S=JSON.parse(JSON.stringify(LS.get('hist',[])[d.o]));load();scrollTo(0,0);toast('Registro abierto')}
+ else if(d.v!=null){R.cur=+d.v;S=R.vs[R.cur];load();scrollTo(0,0)}
+ else if(d.va){const n=blank();for(const j of SH)n.f[j]=S.f[j];n.fotos=[];R.vs.push(n);R.cur=R.vs.length-1;S=n;load();toast('Variedad agregada');setTimeout(()=>$('var').focus(),50)}
+ else if(d.vr){if(Date.now()-(window._vr||0)>3000){window._vr=Date.now();toast('Toca otra vez para quitar esta variedad');return}R.vs.splice(R.cur,1);R.cur=Math.max(0,R.cur-1);S=R.vs[R.cur];load();toast('Variedad quitada')}
+ else if(d.o!=null){setR(JSON.parse(JSON.stringify(LS.get('hist',[])[d.o])));load();scrollTo(0,0);toast('Registro abierto')}
  else return;draft()});
-$('bNew').onclick=()=>{S=blank();load();draft();scrollTo(0,0);toast('Nuevo aseguramiento')};
-$('bSave').onclick=()=>{if(!S.f.esq||!S.f.var){toast('Falta variedad o esquejes');return}const h=LS.get('hist',[]);const i=h.findIndex(x=>x.id==S.id);i<0?h.unshift(JSON.parse(JSON.stringify(S))):h[i]=JSON.parse(JSON.stringify(S));LS.set('resp',S.f.resp);toast(LS.set('hist',h.slice(0,200))?'Guardado':'Sin espacio: borra fotos de registros viejos');renderHist()};
-$('bCopy').onclick=async()=>{const r=calc();const L=[["Fecha",S.f.fecha],["Semana",S.f.semana],["Responsable",S.f.resp],["Variedad",S.f.var],["Esquejes recibidos",S.f.esq],["Canastillas recibidas",S.f.can],["# Bolsas muestra",r.p?.b],["# Canastillas muestra",r.p?.c],[],["Ítem","Defectuosos"]];
+$('bNew').onclick=()=>{setR(null);load();draft();scrollTo(0,0);toast('Nuevo aseguramiento')};
+$('bSave').onclick=()=>{const bad=R.vs.findIndex(v=>!v.f.esq||!v.f.var);if(bad>=0){toast(`Falta nombre o esquejes en la variedad ${bad+1}`);return}const h=LS.get('hist',[]);const i=h.findIndex(x=>x.id==R.id);const c=JSON.parse(JSON.stringify(R));i<0?h.unshift(c):h[i]=c;LS.set('resp',S.f.resp);toast(LS.set('hist',h.slice(0,200))?'Guardado':'Sin espacio: borra fotos de registros viejos');renderHist()};
+$('bCopy').onclick=async()=>{const keep=S,ALL=[];for(const vv of R.vs){S=vv;const r=calc();const L=[["Fecha",S.f.fecha],["Semana",S.f.semana],["Responsable",S.f.resp],["Variedad",S.f.var],["Esquejes recibidos",S.f.esq],["Canastillas recibidas",S.f.can],["# Bolsas muestra",r.p?.b],["# Canastillas muestra",r.p?.c],[],["Ítem","Defectuosos"]];
  ITEMS.forEach((n,i)=>{if(i>=9)L.push([`${i+1}. ${n}`,r.cnt[i+1]])});
  L.push([],["Total defectuosos",r.tot],["Total observaciones",r.obs],["% defectuosos",r.pct.toFixed(1)+"%"],["Ítem más alto",r.mx?`${r.mx}. ${ITEMS[r.mx-1]}`:""],["Sanidad 1",`${r.s1} (máx ${r.p?.s1??''})`],["Sanidad 2",`${r.s2} (máx ${r.p?.s2??''})`],["Dictamen",S.dict||""],[],["Esquejes por bolsa"],...S.canas.flatMap((c,ci)=>c.bol.map((_,bi)=>[`Canastilla ${ci+1} · Bolsa ${bi+1}`,(c.q||[])[bi]??""])),[],["Fotos de evidencia",(S.fotos||[]).length],...(S.fotos||[]).map((f,i)=>[`Foto ${i+1}`,`${f.ref}: ${f.nota}`]),["Observaciones",S.f.obs],["Firma",S.f.firma]);
+ ALL.push(...L,[],[])}S=keep;const L=ALL;
  const txt=L.map(x=>x.map(v=>String(v??'').replace(/\t|\n/g,' ')).join('\t')).join('\n');
  try{await navigator.clipboard.writeText(txt);toast('Copiado: pégalo en Excel')}catch(err){toast('No se pudo copiar')}};
-$('bPdf').onclick=()=>{try{
- if(!window.jspdf){toast('No cargó el generador de PDF');return}
- const r=calc(),f=S.f,doc=new jspdf.jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth(),G=[31,107,69];
+const grp=i=>i<=14?'Calidad':i<=17?'Sanidad 1':'Sanidad 2';
+function pdfVar(doc,W,G){const r=calc(),f=S.f;
  doc.setFillColor(...G);doc.rect(0,0,W,24,'F');doc.setTextColor(255);doc.setFontSize(9);doc.text('FLORES UBATÉ S.A.S · MIPE · Basado en QF-1-TP-FO-25 · Versión 2',12,8);
  doc.setFontSize(14);doc.setFont(undefined,'bold');doc.text('Aseguramiento material vegetal clavel — Recepción',12,17);doc.setFont(undefined,'normal');doc.setTextColor(20);
  const at=(o)=>doc.autoTable(Object.assign({theme:'grid',styles:{fontSize:9,cellPadding:1.8},headStyles:{fillColor:G},margin:{left:12,right:12}},o));
  const y=()=>doc.lastAutoTable.finalY+6;
  at({startY:30,body:[['Fecha',f.fecha,'Semana',f.semana],['Responsable',f.resp,'Variedad',f.var],['Esquejes recibidos',f.esq,'Canastillas recibidas',f.can],['# Bolsas por canastilla',r.p?.b??'','# Canastillas muestra',r.p?.c??'']],columnStyles:{0:{fontStyle:'bold'},2:{fontStyle:'bold'}}});
  doc.setFontSize(13);doc.setFont(undefined,'bold');doc.setTextColor(...(S.dict=='Rechazado'?[194,24,91]:S.dict=='Segunda muestra'?[161,92,0]:G));doc.text('Dictamen: '+(S.dict||'—'),12,y());doc.setTextColor(20);doc.setFont(undefined,'normal');
- at({startY:y()+3,head:[['Total defectuosos','Esquejes / observaciones','% defectuosos','Sanidad 1','Sanidad 2','Ítem más alto']],body:[[r.tot,r.obs,r.pct.toFixed(1)+'%',`${r.s1} / máx ${r.p?.s1??''}`,`${r.s2} / máx ${r.p?.s2??''}`,r.mx?`${r.mx}. ${ITEMS[r.mx-1]}`:'—']]});
- const grp=i=>i<=14?'Calidad':i<=17?'Sanidad 1':'Sanidad 2';
+ at({startY:y()+3,head:[['Total defectuosos','Esquejes / observaciones','% defectuosos','Sanidad 1','Sanidad 2','Ítem más alto']],body:[[r.tot,r.obs,r.pct.toFixed(1)+'%',(r.p?`${r.s1} / máx ${r.p.s1}`:String(r.s1)),(r.p?`${r.s2} / máx ${r.p.s2}`:String(r.s2)),r.mx?`${r.mx}. ${ITEMS[r.mx-1]}`:'—']]});
  at({startY:y(),head:[['Grupo','Ítem','Defectuosos']],body:ITEMS.map((n,i)=>[i+1,n]).filter(x=>x[0]>=10).map(([i,n])=>[grp(i),`${i}. ${n}`,r.cnt[i]]),columnStyles:{2:{halign:'right'}}});
  const det=[];S.canas.forEach((c,ci)=>c.bol.forEach((b,bi)=>det.push([`C${ci+1} · B${bi+1}`,(c.q||[])[bi]??'',...Array.from({length:11},(_,k)=>b[k+10]||''),bs(b)])));
  if(det.length)at({startY:y(),head:[['Bolsa','Esq.',...Array.from({length:11},(_,k)=>String(k+10)),'Total']],body:det,styles:{fontSize:8,cellPadding:1.2,halign:'center'}});
@@ -186,7 +195,8 @@ $('bPdf').onclick=()=>{try{
  const fo=S.fotos||[];if(fo.length){const cw=(W-24-8)/3,ch=cw*0.75;doc.setFont(undefined,'bold');if(yy+ch+14>265){doc.addPage();yy=16}doc.text('Fotos de evidencia',12,yy);doc.setFont(undefined,'normal');yy+=4;
   fo.forEach((ph,i)=>{const col=i%3;if(col==0&&i){yy+=ch+9}if(yy+ch+8>270){doc.addPage();yy=16}const x=12+col*(cw+4);try{doc.addImage(ph.src,'JPEG',x,yy,cw,ch)}catch(e){}doc.setFontSize(8);doc.text(doc.splitTextToSize(`${i+1}. ${ph.ref}${ph.nota?': '+ph.nota:''}`,cw)[0],x,yy+ch+4);doc.setFontSize(10)});yy+=ch+12}
  if(yy>255){doc.addPage();yy=20}doc.line(12,yy+10,95,yy+10);doc.text('Firma responsable revisión: '+(f.firma||''),12,yy+15);
- {doc.addPage();doc.setFillColor(...G);doc.rect(0,0,W,16,'F');doc.setTextColor(255);doc.setFontSize(13);doc.setFont(undefined,'bold');doc.text('Gráficas del consolidado — '+(f.var||'')+' · '+(f.fecha||''),12,10.5);doc.setFont(undefined,'normal');doc.setTextColor(20);
+ chartsPage(doc,W,G,r,'Gráficas — '+(f.var||'')+' · '+(f.fecha||''),S.dict||'—')}
+function chartsPage(doc,W,G,r,title,dict){doc.addPage();doc.setFillColor(...G);doc.rect(0,0,W,16,'F');doc.setTextColor(255);doc.setFontSize(13);doc.setFont(undefined,'bold');doc.text(title,12,10.5);doc.setFont(undefined,'normal');doc.setTextColor(20);
  const data=[];for(let i=10;i<=20;i++)data.push({i,n:ITEMS[i-1],v:r.cnt[i],g:grp(i)});data.sort((a,b)=>b.v-a.v);
  const COL={'Calidad':'#1f6b45','Sanidad 1':'#c2185b','Sanidad 2':'#a15c00'};
  const cv=document.createElement('canvas'),k=3;cv.width=900*k;cv.height=560*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,900,560);
@@ -203,12 +213,27 @@ $('bPdf').onclick=()=>{try{
  z.beginPath();z.arc(cx,cy,ro,0,2*Math.PI);z.arc(cx,cy,ri,0,2*Math.PI,true);z.fillStyle='#e4f2e9';z.fill();
  if(pct>0){z.beginPath();z.arc(cx,cy,ro,a0,a1);z.arc(cx,cy,ri,a1,a0,true);z.closePath();z.fillStyle='#c2185b';z.fill()}
  z.textAlign='center';z.fillStyle='#14201a';z.font='bold 40px Inter,Arial';z.fillText(pct.toFixed(1)+'%',cx,cy+8);z.font='15px Inter,Arial';z.fillText('defectuosos',cx,cy+32);
- z.textAlign='left';const rows=[['Defectuosos',r.tot,'#c2185b'],[r.esqT?'Esquejes revisados':'Observaciones',r.obs,'#e4f2e9'],['Sanos',Math.max(0,r.obs-r.tot),'#1f6b45'],['Sanidad 1',`${r.s1} / máx ${r.p?.s1??''}`,'#c2185b'],['Sanidad 2',`${r.s2} / máx ${r.p?.s2??''}`,'#a15c00'],['Dictamen',S.dict||'—','#1f6b45']];
+ z.textAlign='left';const rows=[['Defectuosos',r.tot,'#c2185b'],[r.esqT?'Esquejes revisados':'Observaciones',r.obs,'#e4f2e9'],['Sanos',Math.max(0,r.obs-r.tot),'#1f6b45'],['Sanidad 1',(r.p?`${r.s1} / máx ${r.p.s1}`:String(r.s1)),'#c2185b'],['Sanidad 2',(r.p?`${r.s2} / máx ${r.p.s2}`:String(r.s2)),'#a15c00'],['Dictamen',dict,'#1f6b45']];
  rows.forEach(([l,v,c],j)=>{const yy=110+j*42;z.fillStyle=c;z.fillRect(440,yy-15,16,16);z.strokeStyle='#ccc';z.strokeRect(440,yy-15,16,16);z.fillStyle='#14201a';z.font='16px Inter,Arial';z.fillText(l,466,yy);z.font='bold 16px Inter,Arial';z.fillText(String(v),700,yy)});
  doc.addImage(c2.toDataURL('image/png'),'PNG',12,22+(W-24)*560/900+6,W-24,(W-24)*420/900)}
+function pdfAll(doc,W,G){const rs=R.vs.map(v=>{S=v;renderVerd();return{f:v.f,r:calc(),d:S.dict||'—'}});const cnt=Array(21).fill(0);rs.forEach(o=>o.r.cnt.forEach((c,i)=>cnt[i]+=c));
+ const sum=k=>rs.reduce((a,o)=>a+(+o.r[k]||0),0),tot=sum('tot'),obs=sum('obs'),esqT=sum('esqT');
+ doc.addPage();doc.setFillColor(...G);doc.rect(0,0,W,16,'F');doc.setTextColor(255);doc.setFontSize(13);doc.setFont(undefined,'bold');doc.text(`Consolidado general — ${rs.length} variedades · ${rs[0].f.fecha||''}`,12,10.5);doc.setFont(undefined,'normal');doc.setTextColor(20);
+ doc.autoTable({startY:24,theme:'grid',styles:{fontSize:9,cellPadding:1.8},headStyles:{fillColor:G},margin:{left:12,right:12},head:[['Variedad','Esquejes recibidos','Revisados / obs.','Defectuosos','%','Sanidad 1','Sanidad 2','Dictamen']],
+  body:rs.map(o=>[o.f.var,o.f.esq,o.r.obs,o.r.tot,o.r.pct.toFixed(1)+'%',o.r.s1,o.r.s2,o.d]),foot:[['Total',sum2(rs),obs,tot,(obs?tot/obs*100:0).toFixed(1)+'%',cnt[15]+cnt[16]+cnt[17],cnt[18]+cnt[19]+cnt[20],'']],footStyles:{fillColor:[228,242,233],textColor:20}});
+ const by=d=>rs.filter(o=>o.d==d).length;
+ doc.autoTable({startY:doc.lastAutoTable.finalY+6,theme:'grid',styles:{fontSize:9,cellPadding:1.8},headStyles:{fillColor:G},margin:{left:12,right:12},head:[['Ítem','Grupo',...rs.map(o=>o.f.var||''),'Total']],body:Array.from({length:11},(_,k)=>k+10).map(i=>[`${i}. ${ITEMS[i-1]}`,grp(i),...rs.map(o=>o.r.cnt[i]),cnt[i]])});
+ chartsPage(doc,W,G,{cnt,tot,obs,esqT,pct:obs?tot/obs*100:0,s1:cnt[15]+cnt[16]+cnt[17],s2:cnt[18]+cnt[19]+cnt[20],p:null},'Gráficas consolidadas — todas las variedades',`${by('Aprobado')} aprob. · ${by('Segunda muestra')} 2da m. · ${by('Rechazado')} rech.`)}
+const sum2=rs=>rs.reduce((a,o)=>a+(+o.f.esq||0),0);
+$('bPdf').onclick=()=>{const keep=S;try{
+ if(!window.jspdf){toast('No cargó el generador de PDF');return}
+ const doc=new jspdf.jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth(),G=[31,107,69];
+ R.vs.forEach((v,i)=>{S=v;renderVerd();if(i)doc.addPage();pdfVar(doc,W,G)});
+ if(R.vs.length>1)pdfAll(doc,W,G);
+ S=keep;renderVerd();const f=S.f;
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${i} de ${n}`,W-12,272,{align:'right'})}
- const name=`Aseguramiento_${(f.var||'clavel').replace(/\W+/g,'_')}_${f.fecha||''}.pdf`;
- doc.save(name);toast('PDF generado')}catch(e){toast('No se pudo generar el PDF')}};
-S=LS.get('draft',null)||blank();load();
+ const name=R.vs.length>1?`Aseguramiento_${R.vs.length}_variedades_${f.fecha||''}.pdf`:`Aseguramiento_${(f.var||'clavel').replace(/\W+/g,'_')}_${f.fecha||''}.pdf`;
+ doc.save(name);toast('PDF generado')}catch(e){S=keep;renderVerd();toast('No se pudo generar el PDF')}};
+setR(LS.get('draft',null));load();
 }
 </script></body></html>
