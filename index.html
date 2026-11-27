@@ -167,7 +167,7 @@ const lbl=f=>[f.causa?`${f.causa}. ${ITEMS[f.causa-1]||''}`:'',f.nota||''].filte
 const ovl=f=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="mk">${(f.marks||[]).map(m=>`<ellipse cx="${m.x*100}" cy="${m.y*100}" rx="${m.r*100}" ry="${m.r*100*(f.ar||1)}" fill="none" stroke="#fff" stroke-width="5" vector-effect="non-scaling-stroke"/><ellipse cx="${m.x*100}" cy="${m.y*100}" rx="${m.r*100}" ry="${m.r*100*(f.ar||1)}" fill="none" stroke="#ff1744" stroke-width="3" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`;
 function renderFotos(){S.fotos=S.fotos||[];const opts=refs();
  $('fotos').innerHTML=S.fotos.map((f,i)=>`<div class="foto"><div class="fimg" data-fm="${i}"><img src="${esc(f.src)}" alt="Evidencia ${i+1}">${ovl(f)}<span class="fmb">${(f.marks||[]).length?'✎ '+f.marks.length+' marca(s)':'Toca para marcar el daño'}</span></div><div><select data-fc="${i}" aria-label="Causa"><option value="">Causa (opcional)</option>${D.map(it=>`<option value="${it}" ${f.causa==it?'selected':''}>${it}. ${esc(ITEMS[it-1])}</option>`).join('')}</select><select data-fs="${i}" aria-label="Ubicación">${[...new Set([...opts,f.ref])].map(o=>`<option ${o==f.ref?'selected':''}>${esc(o)}</option>`).join('')}</select><input data-fn="${i}" placeholder="Descripción (ej. lesión en la base)" value="${esc(f.nota)}"><button data-fd="${i}">Quitar</button></div></div>`).join('')||'<p class="hint" style="grid-column:1/-1">Sin fotos todavía.</p>'}
-const shrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.6))};im.onerror=no;im.src=u});
+const shrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};im.onerror=no;im.src=u});
 const addF=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){try{S.fotos.push({src:await shrink(f),nota:'',ref:S.canas.length&&FM.key=='clavel'?'Canastilla '+(S.tab+1):'General',t:new Date().toISOString()})}catch(err){toast('No se pudo leer una foto')}}renderFotos();toast(draft()?`${fs.length} foto(s) agregada(s)`:'Foto agregada, pero el celular está sin espacio para el borrador')};
 $('foto').addEventListener('change',addF);$('galeria').addEventListener('change',addF);
 $('canv').addEventListener('input',e=>{const q=e.target.dataset.q;if(q==null)return;const c=S.canas[S.tab];(c.q=c.q||[])[q]=e.target.value;renderVerd();draft()});
@@ -243,21 +243,23 @@ function pdfVar(doc,W,G){const r=calc(),f=S.f;
  if(det.length)at({startY:y(),head:[[FM.sm,'Cant.',...D.map(String),'Total']],body:det,styles:{fontSize:8,cellPadding:1.2,halign:'center'}});
  let yy=y();doc.setFontSize(10);
  if(f.obs){doc.setFont(undefined,'bold');doc.text('Observaciones',12,yy);doc.setFont(undefined,'normal');const t=doc.splitTextToSize(f.obs,W-24);doc.text(t,12,yy+5);yy+=8+t.length*4.5}
- const fo=S.fotos||[];if(fo.length){const cw=(W-24-8)/3,ch=cw*0.75;doc.setFont(undefined,'bold');if(yy+ch+14>265){doc.addPage();yy=16}doc.text('Fotos de evidencia',12,yy);doc.setFont(undefined,'normal');yy+=4;
-  fo.forEach((ph,i)=>{const col=i%3;if(col==0&&i){yy+=ch+9}if(yy+ch+8>270){doc.addPage();yy=16}const x=12+col*(cw+4);try{doc.addImage(SM.get(fkey(ph))||ph.src,'JPEG',x,yy,cw,ch,undefined,'FAST')}catch(e){}doc.setFontSize(8);doc.text(doc.splitTextToSize(`${i+1}. ${ph.ref}${lbl(ph)?': '+lbl(ph):''}`,cw)[0],x,yy+ch+4);doc.setFontSize(10)});yy+=ch+12}
+ const fo=S.fotos||[];if(fo.length){const gap=6,cw=(W-24-gap)/2,maxH=105;doc.addPage();yy=16;doc.setFont(undefined,'bold');doc.setFontSize(12);doc.text('Fotos de evidencia — '+(f.var||''),12,yy);doc.setFont(undefined,'normal');yy+=5;
+  for(let i=0;i<fo.length;i+=2){const pair=fo.slice(i,i+2).map((ph,j)=>{const m=SM.get(fkey(ph))||{u:ph.src,w:4,h:3};let w=cw,h=cw*m.h/m.w;if(h>maxH){h=maxH;w=h*m.w/m.h}doc.setFontSize(9);const cap=doc.splitTextToSize(`${i+j+1}. ${ph.ref}${lbl(ph)?' — '+lbl(ph):''}`,cw);return{m,w,h,cap}});
+   const rowH=Math.max(...pair.map(o=>o.h+o.cap.length*4+6));if(yy+rowH>268){doc.addPage();yy=16}
+   pair.forEach((o,j)=>{const x=12+j*(cw+gap)+(cw-o.w)/2;doc.setDrawColor(200);doc.rect(12+j*(cw+gap),yy,cw,o.h);try{doc.addImage(o.m.u,'JPEG',x,yy,o.w,o.h,undefined,'FAST')}catch(e){}doc.setFontSize(9);doc.setTextColor(20);doc.text(o.cap,12+j*(cw+gap),yy+o.h+5)});yy+=rowH}doc.setDrawColor(0);doc.setFontSize(10);yy+=4}
  if(yy>240){doc.addPage();yy=20}const sg=sig();if(sg){yy+=12;try{let sh=15.3,sw=60;try{const pr=doc.getImageProperties(sg);sh=60*pr.height/pr.width;if(sh>20){sw*=20/sh;sh=20}}catch(e){}doc.addImage(sg,sg.startsWith('data:image/png')?'PNG':'JPEG',20,yy+9-sh,sw,sh,undefined,'FAST')}catch(e){}}doc.line(12,yy+10,95,yy+10);doc.text('Firma responsable revisión: '+(f.firma||''),12,yy+15);
  chartsPage(doc,W,G,r,'Gráficas — '+(f.var||'')+' · '+(f.fecha||''),FM.key=='clavel'?(S.dict||'—'):r.pct.toFixed(2)+'%')}
 function chartsPage(doc,W,G,r,title,dict){doc.addPage();doc.setFillColor(...G);doc.rect(0,0,W,16,'F');doc.setTextColor(255);doc.setFontSize(13);doc.setFont(undefined,'bold');doc.text(title,12,10.5);doc.setFont(undefined,'normal');doc.setTextColor(20);
  const data=D.map(i=>({i,n:ITEMS[i-1],v:r.cnt[i],g:grp(i)}));data.sort((a,b)=>b.v-a.v);
  const n=data.length,rh=40,top=56,Hc=top+n*rh+50;
- const cv=document.createElement('canvas'),k=2;cv.width=900*k;cv.height=Hc*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,900,Hc);
+ const cv=document.createElement('canvas'),k=2.5;cv.width=900*k;cv.height=Hc*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,900,Hc);
  x.font='bold 20px Inter,Arial';x.fillStyle='#14201a';x.fillText(`Distribución de defectos por causa (ítems ${D[0]} a ${D[n-1]})`,10,28);
  const mx=Math.max(1,...data.map(d=>d.v)),L=300,Rr=820;
  data.forEach((d,j)=>{const yy=top+j*rh;x.font='15px Inter,Arial';x.fillStyle='#14201a';x.textAlign='right';x.fillText(`${d.i}. ${d.n}`.slice(0,38),L-10,yy+24);
   const w=(Rr-L)*d.v/mx;x.fillStyle=COL[d.g]||'#1f6b45';x.fillRect(L,yy+8,Math.max(w,d.v?2:0),24);x.textAlign='left';x.fillStyle='#14201a';x.font='bold 15px Inter,Arial';
   const pc=r.tot?(d.v/r.tot*100).toFixed(1):'0.0';x.fillText(`${d.v}  (${pc}%)`,L+w+8,yy+25)});
  x.textAlign='left';let lx=L;GRP.forEach(([g])=>{x.fillStyle=COL[g];x.fillRect(lx,top+n*rh+14,14,14);x.fillStyle='#14201a';x.font='14px Inter,Arial';x.fillText(g,lx+20,top+n*rh+26);lx+=130});
- const h1=Math.min((W-24)*Hc/900,150);doc.addImage(cv.toDataURL('image/jpeg',.8),'JPEG',12,22,h1*900/Hc,h1);
+ const h1=Math.min((W-24)*Hc/900,150);doc.addImage(cv.toDataURL('image/jpeg',.88),'JPEG',12,22,h1*900/Hc,h1);
  const c2=document.createElement('canvas');c2.width=900*k;c2.height=420*k;const z=c2.getContext('2d');z.scale(k,k);z.fillStyle='#fff';z.fillRect(0,0,900,420);
  z.font='bold 20px Inter,Arial';z.fillStyle='#14201a';z.fillText('Porcentaje general de defectuosos',10,28);
  const pct=Math.min(100,r.pct),cx=200,cy=225,ro=150,ri=95,a0=-Math.PI/2,a1=a0+2*Math.PI*pct/100;
@@ -266,7 +268,7 @@ function chartsPage(doc,W,G,r,title,dict){doc.addPage();doc.setFillColor(...G);d
  z.textAlign='center';z.fillStyle='#14201a';z.font='bold 40px Inter,Arial';z.fillText(pct.toFixed(1)+'%',cx,cy+8);z.font='15px Inter,Arial';z.fillText('defectuosos',cx,cy+32);
  z.textAlign='left';const rows=[['Defectuosos',r.tot,'#c2185b'],[r.esqT?FM.rev:'Observaciones',r.obs,'#e4f2e9'],['Sanos',Math.max(0,r.obs-r.tot),'#1f6b45'],...r.gs.map(g=>[g[0],gtxt(g),COL[g[0]]]),[FM.key=='clavel'?'Dictamen':'Resultado',dict,'#1f6b45']].slice(0,7);
  rows.forEach(([l,v,c],j)=>{const yy=90+j*42;z.fillStyle=c;z.fillRect(440,yy-15,16,16);z.strokeStyle='#ccc';z.strokeRect(440,yy-15,16,16);z.fillStyle='#14201a';z.font='16px Inter,Arial';z.fillText(l,466,yy);z.font='bold 16px Inter,Arial';z.fillText(String(v),700,yy)});
- doc.addImage(c2.toDataURL('image/jpeg',.8),'JPEG',12,22+h1+6,W-24,(W-24)*420/900)}
+ doc.addImage(c2.toDataURL('image/jpeg',.88),'JPEG',12,22+h1+6,W-24,(W-24)*420/900)}
 function pdfAll(doc,W,G){const rs=R.vs.map(v=>{S=v;renderVerd();return{f:v.f,r:calc(),d:S.dict||'—'}});const cnt=Array(ITEMS.length+1).fill(0);rs.forEach(o=>o.r.cnt.forEach((c,i)=>cnt[i]+=c));
  const sum=k=>rs.reduce((a,o)=>a+(+o.r[k]||0),0),tot=sum('tot'),obs=sum('obs'),esqT=sum('esqT'),gs=GRP.map(([g,its])=>[g,its.reduce((a,i)=>a+cnt[i],0)]);
  doc.addPage();doc.setFillColor(...G);doc.rect(0,0,W,16,'F');doc.setTextColor(255);doc.setFontSize(13);doc.setFont(undefined,'bold');doc.text(`Consolidado general ${FM.name} — ${rs.length} variedades · ${rs[0].f.fecha||''}`,12,10.5);doc.setFont(undefined,'normal');doc.setTextColor(20);
@@ -286,10 +288,14 @@ $('sigFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.va
 showSig();
 const SM=new Map();
 const fkey=f=>f.src.length+'|'+f.src.slice(-40)+JSON.stringify(f.marks||[])+lbl(f);
-const small=f=>new Promise(ok=>{const key=fkey(f);if(SM.has(key))return ok();const im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas'),W=c.width=Math.round(im.width*k),H=c.height=Math.round(im.height*k),x=c.getContext('2d');x.drawImage(im,0,0,W,H);
- const lw=Math.max(3,W/110);for(const m of f.marks||[]){const r=m.r*W;x.lineWidth=lw*2.2;x.strokeStyle='#fff';x.beginPath();x.arc(m.x*W,m.y*H,r,0,7);x.stroke();x.lineWidth=lw*1.3;x.strokeStyle='#ff1744';x.beginPath();x.arc(m.x*W,m.y*H,r,0,7);x.stroke()}
- const t=lbl(f);if(t&&(f.marks||[]).length){const fs=Math.max(14,W/28);x.font=`bold ${fs}px Arial`;const tw=Math.min(W-10,x.measureText(t).width+fs);const m=f.marks[0];let ly=m.y*H-m.r*W-fs*1.8;if(ly<4)ly=Math.min(H-fs*1.6-4,m.y*H+m.r*W+8);const lx=Math.max(4,Math.min(W-tw-4,m.x*W-tw/2));x.fillStyle='#ff1744';x.fillRect(lx,ly,tw,fs*1.6);x.fillStyle='#fff';x.fillText(t,lx+fs/2,ly+fs*1.15,tw-fs)}
- SM.set(key,c.toDataURL('image/jpeg',.55));ok()};im.onerror=()=>ok();im.src=f.src});
+const small=f=>new Promise(ok=>{const key=fkey(f);if(SM.has(key))return ok();const im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),W=Math.round(im.width*k),H0=Math.round(im.height*k);
+ const t=lbl(f),fs=Math.max(18,Math.round(W/30)),c=document.createElement('canvas'),x=c.getContext('2d');x.font=`bold ${fs}px Arial`;
+ const words=t.split(' '),lines=[];let cur='';for(const w of words){const n=cur?cur+' '+w:w;if(x.measureText(n).width>W-fs*1.4&&cur){lines.push(cur);cur=w}else cur=n}if(cur)lines.push(cur);
+ const band=t?Math.round(lines.length*fs*1.3+fs*0.9):0;c.width=W;c.height=H0+band;x.drawImage(im,0,0,W,H0);
+ const lw=Math.max(3,W/160);(f.marks||[]).forEach((m,j)=>{const r=m.r*W,cx=m.x*W,cy=m.y*H0;x.lineWidth=lw*2.6;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.lineWidth=lw*1.5;x.strokeStyle='#e5002b';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+  if((f.marks||[]).length>1){const nr=fs*0.75,nx=cx+r*0.72,ny=cy-r*0.72;x.fillStyle='#e5002b';x.beginPath();x.arc(nx,ny,nr,0,7);x.fill();x.lineWidth=lw;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font=`bold ${Math.round(fs*0.9)}px Arial`;x.textAlign='center';x.fillText(j+1,nx,ny+fs*0.32);x.textAlign='left'}});
+ if(t){x.fillStyle='#b00020';x.fillRect(0,H0,W,band);x.fillStyle='#fff';x.font=`bold ${fs}px Arial`;lines.forEach((l,j)=>x.fillText(l,fs*0.7,H0+fs*1.15+j*fs*1.3))}
+ SM.set(key,{u:c.toDataURL('image/jpeg',.72),w:W,h:c.height});ok()};im.onerror=()=>ok();im.src=f.src});
 $('bPdf').onclick=async()=>{const keep=S;try{toast('Generando PDF…');await Promise.all(R.vs.flatMap(v=>(v.fotos||[]).map(f=>small(f))));
  if(!window.jspdf){toast('No cargó el generador de PDF');return}
  const doc=new jspdf.jsPDF({unit:'mm',format:'letter',compress:true}),W=doc.internal.pageSize.getWidth(),G=[31,107,69];
