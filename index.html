@@ -86,9 +86,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 
 <section id="verd" class="verd"></section>
 
-<section class="card"><h2>Fotos de evidencia</h2><p class="hint">Toma fotos o elígelas de la galería. Se reducen de tamaño para no llenar el celular.</p>
-<label class="btn" for="foto" style="display:flex;align-items:center;justify-content:center;max-width:none;cursor:pointer;color:var(--ink)">Agregar foto</label>
-<input id="foto" type="file" accept="image/*" capture="environment" multiple style="position:absolute;opacity:0;width:1px;height:1px">
+<section class="card"><h2>Fotos de evidencia</h2><p class="hint">Toma una foto con la cámara o anexa imágenes ya guardadas en el celular (puedes elegir varias). Se reducen de tamaño para no llenar el celular.</p>
+<div style="display:flex;gap:8px"><label class="btn" for="foto" style="display:flex;align-items:center;justify-content:center;max-width:none;cursor:pointer;color:var(--ink)">Tomar foto</label>
+<label class="btn" for="galeria" style="display:flex;align-items:center;justify-content:center;max-width:none;cursor:pointer;color:var(--ink)">Desde galería</label></div>
+<input id="foto" type="file" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px">
+<input id="galeria" type="file" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px">
 <div id="fotos" class="fgrid"></div></section>
 
 <section class="card"><h2>Cierre</h2>
@@ -128,7 +130,8 @@ function render(){fit();const p=plan();
 function renderFotos(){S.fotos=S.fotos||[];const opts=['General',...S.canas.map((_,i)=>'Canastilla '+(i+1))];
  $('fotos').innerHTML=S.fotos.map((f,i)=>`<div class="foto"><img src="${esc(f.src)}" alt="Evidencia ${i+1}"><div><select data-fs="${i}" aria-label="Ubicación">${opts.map(o=>`<option ${o==f.ref?'selected':''}>${o}</option>`).join('')}</select><input data-fn="${i}" placeholder="Nota (ej. trips bolsa 2)" value="${esc(f.nota)}"><button data-fd="${i}">Quitar</button></div></div>`).join('')||'<p class="hint" style="grid-column:1/-1">Sin fotos todavía.</p>'}
 const shrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.6))};im.onerror=no;im.src=u});
-$('foto').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){try{S.fotos.push({src:await shrink(f),nota:'',ref:S.canas.length?'Canastilla '+(S.tab+1):'General',t:new Date().toISOString()})}catch(err){toast('No se pudo leer una foto')}}renderFotos();toast(draft()?`${fs.length} foto(s) agregada(s)`:'Foto agregada, pero el celular está sin espacio para el borrador')});
+const addF=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){try{S.fotos.push({src:await shrink(f),nota:'',ref:S.canas.length?'Canastilla '+(S.tab+1):'General',t:new Date().toISOString()})}catch(err){toast('No se pudo leer una foto')}}renderFotos();toast(draft()?`${fs.length} foto(s) agregada(s)`:'Foto agregada, pero el celular está sin espacio para el borrador')};
+$('foto').addEventListener('change',addF);$('galeria').addEventListener('change',addF);
 $('canv').addEventListener('input',e=>{const q=e.target.dataset.q;if(q==null)return;const c=S.canas[S.tab];(c.q=c.q||[])[q]=e.target.value;draft()});
 $('fotos').addEventListener('input',e=>{const d=e.target.dataset;if(d.fn!=null)S.fotos[d.fn].nota=e.target.value;else if(d.fs!=null)S.fotos[d.fs].ref=e.target.value;else return;draft()});
 $('fotos').addEventListener('change',e=>{const d=e.target.dataset;if(d.fs!=null){S.fotos[d.fs].ref=e.target.value;draft()}});
