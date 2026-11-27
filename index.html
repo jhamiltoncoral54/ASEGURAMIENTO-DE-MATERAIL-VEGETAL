@@ -186,6 +186,26 @@ $('bPdf').onclick=()=>{try{
  const fo=S.fotos||[];if(fo.length){const cw=(W-24-8)/3,ch=cw*0.75;doc.setFont(undefined,'bold');if(yy+ch+14>265){doc.addPage();yy=16}doc.text('Fotos de evidencia',12,yy);doc.setFont(undefined,'normal');yy+=4;
   fo.forEach((ph,i)=>{const col=i%3;if(col==0&&i){yy+=ch+9}if(yy+ch+8>270){doc.addPage();yy=16}const x=12+col*(cw+4);try{doc.addImage(ph.src,'JPEG',x,yy,cw,ch)}catch(e){}doc.setFontSize(8);doc.text(doc.splitTextToSize(`${i+1}. ${ph.ref}${ph.nota?': '+ph.nota:''}`,cw)[0],x,yy+ch+4);doc.setFontSize(10)});yy+=ch+12}
  if(yy>255){doc.addPage();yy=20}doc.line(12,yy+10,95,yy+10);doc.text('Firma responsable revisión: '+(f.firma||''),12,yy+15);
+ {doc.addPage();doc.setFillColor(...G);doc.rect(0,0,W,16,'F');doc.setTextColor(255);doc.setFontSize(13);doc.setFont(undefined,'bold');doc.text('Gráficas del consolidado — '+(f.var||'')+' · '+(f.fecha||''),12,10.5);doc.setFont(undefined,'normal');doc.setTextColor(20);
+ const data=[];for(let i=10;i<=20;i++)data.push({i,n:ITEMS[i-1],v:r.cnt[i],g:grp(i)});data.sort((a,b)=>b.v-a.v);
+ const COL={'Calidad':'#1f6b45','Sanidad 1':'#c2185b','Sanidad 2':'#a15c00'};
+ const cv=document.createElement('canvas'),k=3;cv.width=900*k;cv.height=560*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,900,560);
+ x.font='bold 20px Inter,Arial';x.fillStyle='#14201a';x.fillText('Distribución de defectos por causa (ítems 10 a 20)',10,28);
+ const mx=Math.max(1,...data.map(d=>d.v)),L=300,R=820,top=56,rh=40;let acc=0;
+ data.forEach((d,j)=>{const yy=top+j*rh;x.font='15px Inter,Arial';x.fillStyle='#14201a';x.textAlign='right';x.fillText(`${d.i}. ${d.n}`.slice(0,38),L-10,yy+24);
+  const w=(R-L)*d.v/mx;x.fillStyle=COL[d.g];x.fillRect(L,yy+8,Math.max(w,d.v?2:0),24);x.textAlign='left';x.fillStyle='#14201a';x.font='bold 15px Inter,Arial';
+  const pc=r.tot?(d.v/r.tot*100).toFixed(1):'0.0';x.fillText(`${d.v}  (${pc}%)`,L+w+8,yy+25)});
+ x.textAlign='left';let lx=L;Object.entries(COL).forEach(([g,c])=>{x.fillStyle=c;x.fillRect(lx,top+11*rh+14,14,14);x.fillStyle='#14201a';x.font='14px Inter,Arial';x.fillText(g,lx+20,top+11*rh+26);lx+=130});
+ doc.addImage(cv.toDataURL('image/png'),'PNG',12,22,W-24,(W-24)*560/900);
+ const c2=document.createElement('canvas');c2.width=900*k;c2.height=420*k;const z=c2.getContext('2d');z.scale(k,k);z.fillStyle='#fff';z.fillRect(0,0,900,420);
+ z.font='bold 20px Inter,Arial';z.fillStyle='#14201a';z.fillText('Porcentaje general de defectuosos',10,28);
+ const pct=Math.min(100,r.pct),cx=200,cy=225,ro=150,ri=95,a0=-Math.PI/2,a1=a0+2*Math.PI*pct/100;
+ z.beginPath();z.arc(cx,cy,ro,0,2*Math.PI);z.arc(cx,cy,ri,0,2*Math.PI,true);z.fillStyle='#e4f2e9';z.fill();
+ if(pct>0){z.beginPath();z.arc(cx,cy,ro,a0,a1);z.arc(cx,cy,ri,a1,a0,true);z.closePath();z.fillStyle='#c2185b';z.fill()}
+ z.textAlign='center';z.fillStyle='#14201a';z.font='bold 40px Inter,Arial';z.fillText(pct.toFixed(1)+'%',cx,cy+8);z.font='15px Inter,Arial';z.fillText('defectuosos',cx,cy+32);
+ z.textAlign='left';const rows=[['Defectuosos',r.tot,'#c2185b'],[r.esqT?'Esquejes revisados':'Observaciones',r.obs,'#e4f2e9'],['Sanos',Math.max(0,r.obs-r.tot),'#1f6b45'],['Sanidad 1',`${r.s1} / máx ${r.p?.s1??''}`,'#c2185b'],['Sanidad 2',`${r.s2} / máx ${r.p?.s2??''}`,'#a15c00'],['Dictamen',S.dict||'—','#1f6b45']];
+ rows.forEach(([l,v,c],j)=>{const yy=110+j*42;z.fillStyle=c;z.fillRect(440,yy-15,16,16);z.strokeStyle='#ccc';z.strokeRect(440,yy-15,16,16);z.fillStyle='#14201a';z.font='16px Inter,Arial';z.fillText(l,466,yy);z.font='bold 16px Inter,Arial';z.fillText(String(v),700,yy)});
+ doc.addImage(c2.toDataURL('image/png'),'PNG',12,22+(W-24)*560/900+6,W-24,(W-24)*420/900)}
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${i} de ${n}`,W-12,272,{align:'right'})}
  const name=`Aseguramiento_${(f.var||'clavel').replace(/\W+/g,'_')}_${f.fecha||''}.pdf`;
  doc.save(name);toast('PDF generado')}catch(e){toast('No se pudo generar el PDF')}};
