@@ -289,7 +289,7 @@ showSig();
 const SM=new Map();
 const fkey=f=>f.src.length+'|'+f.src.slice(-40)+JSON.stringify(f.marks||[])+lbl(f);
 const small=f=>new Promise(ok=>{const key=fkey(f);if(SM.has(key))return ok();const im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),W=Math.round(im.width*k),H0=Math.round(im.height*k);
- const t=lbl(f),fs=Math.max(18,Math.round(W/30)),c=document.createElement('canvas'),x=c.getContext('2d');x.font=`bold ${fs}px Arial`;
+ const t='',fs=Math.max(18,Math.round(W/30)),c=document.createElement('canvas'),x=c.getContext('2d');x.font=`bold ${fs}px Arial`;
  const words=t.split(' '),lines=[];let cur='';for(const w of words){const n=cur?cur+' '+w:w;if(x.measureText(n).width>W-fs*1.4&&cur){lines.push(cur);cur=w}else cur=n}if(cur)lines.push(cur);
  const band=t?Math.round(lines.length*fs*1.3+fs*0.9):0;c.width=W;c.height=H0+band;x.drawImage(im,0,0,W,H0);
  const lw=Math.max(3,W/160);(f.marks||[]).forEach((m,j)=>{const r=m.r*W,cx=m.x*W,cy=m.y*H0;x.lineWidth=lw*2.6;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.lineWidth=lw*1.5;x.strokeStyle='#e5002b';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
