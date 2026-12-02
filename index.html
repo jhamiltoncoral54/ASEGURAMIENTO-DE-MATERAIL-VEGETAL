@@ -64,6 +64,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 .fimg{position:relative;cursor:pointer}.fimg .mk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fmb{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 8px;border-radius:10px}
 .tabB{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter}.tabB.on{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.vd{border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--bg)}.vd summary{list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px 14px;min-height:48px;cursor:pointer}.vd summary::-webkit-details-marker{display:none}
+.vd summary::after{content:'▾';color:var(--mut)}.vd[open] summary::after{content:'▴'}.vn{font-weight:700}.vm{margin-left:auto;font-size:14px;color:var(--mut)}.vb{padding:0 14px 14px}
+.vcur{border:2px solid var(--leaf)}
 .chipF{margin-top:10px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.15);color:#fff;font:500 14px Inter}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}.dlg[hidden]{display:none}
 .dlgc{background:var(--card);border-radius:16px;padding:18px;max-width:460px;width:100%;display:grid;gap:10px;max-height:94vh;overflow:auto}
@@ -80,13 +83,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
 <div><label for="semana">Semana</label><input id="semana" type="number" inputmode="numeric"></div>
 <div class="full"><label for="resp">Responsable</label><input id="resp" autocomplete="name"></div>
+</div></section>
+
+<section id="vdone" class="card" hidden><h2>Variedades terminadas</h2><p class="hint">Quedan guardadas y plegadas. Toca una para ver su resumen.</p><div id="vlist"></div></section>
+
+<section class="card vcur"><h2 id="vcurH">Variedad 1 · en revisión</h2>
+<div class="grid">
 <div class="full"><label for="var">Nombre de la variedad</label><input id="var"></div>
 <div><label for="esq" id="lEsq">Esquejes recibidos</label><input id="esq" type="number" inputmode="numeric" min="0"></div>
 <div><label for="can" id="lCan">Canastillas recibidas</label><input id="can" type="number" inputmode="numeric" min="0"></div>
 <div id="wPct"><label for="pct">% de muestra</label><input id="pct" type="number" inputmode="decimal" min="0" step="0.5"></div>
 </div></section>
-
-<section class="card"><h2>Variedades del reporte</h2><p class="hint">Cada variedad tiene su propio muestreo, inspección, fotos y dictamen. El PDF trae un reporte por variedad y al final el consolidado de todas.</p><div class="tabs" id="vtabs"></div></section>
 
 <section class="card"><h2>Plan de muestreo</h2><p class="hint" id="rango">Ingresa los esquejes recibidos para calcular la muestra.</p>
 <div class="samp" id="samp"></div></section>
@@ -102,6 +109,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 <input id="foto" type="file" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px">
 <input id="galeria" type="file" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px">
 <div id="fotos" class="fgrid"></div></section>
+
+<section class="card" style="display:grid;gap:8px"><button id="bDone" class="btn" style="max-width:none;background:var(--leaf);color:#fff;border-color:var(--leaf);min-height:54px;font-size:16px">✓ Terminar variedad y agregar otra</button><button id="bDel" class="btn" style="max-width:none;color:var(--pink)" hidden>Quitar esta variedad</button><p class="hint" style="margin:0">Al terminar, la variedad se guarda, se pliega arriba y aparece una nueva en blanco. Si fue la última, simplemente ve al Cierre y genera el PDF.</p></section>
 
 <section class="card"><h2>Cierre</h2>
 <label for="obs">Observaciones</label><textarea id="obs" rows="3"></textarea>
@@ -197,32 +206,44 @@ function renderVerd(){const r=calc(),v=$('verd');if(!r.p){v.className='verd';v.i
  if(r.mx)why.push(`Ítem más alto: ${r.mx}. ${ITEMS[r.mx-1]} (${r.cnt[r.mx]}).`);
  v.className='verd '+cls;S.dict=t;
  v.innerHTML=`<label>${FM.key=='clavel'?'Dictamen':'Resultado'}</label><div class="big">${FM.key=='clavel'?t:r.pct.toFixed(2)+'% defectuosos'}</div><div class="kpis"><div><b>${r.tot}</b><span>Total defectuosos</span></div><div><b>${r.obs}</b><span>${r.esqT?FM.rev:'Total observaciones'}</span></div><div><b>${r.pct.toFixed(1)}%</b><span>Defectuosos</span></div></div><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`}
-function renderHist(){const h=LS.get('hist',[]);$('hist').innerHTML=h.length?`<table><thead><tr><th>Fecha</th><th>Formato · variedades</th><th>Resultado</th><th></th></tr></thead><tbody>${h.map((x,i)=>{const v=x.vs||[x];return`<tr><td>${esc(v[0].f.fecha)}</td><td>${esc((FMTS[x.fmt]||FMTS.clavel).name+' · '+v.map(y=>y.f.var).join(', '))}</td><td>${esc(v.map(y=>y.dict||'—').join(', '))}</td><td><button class="btn" style="min-height:38px" data-o="${i}">Abrir</button></td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Aún no hay registros guardados.</p>'}
+function renderHist(){const h=LS.get('hist',[]);$('hist').innerHTML=h.length?`<table><thead><tr><th>Fecha</th><th>Formato · variedades</th><th>Resultado</th><th></th></tr></thead><tbody>${h.map((x,i)=>{const v=(x.vs||[x]).filter(y=>y.f.var||y.f.esq);if(!v.length)return'';return`<tr><td>${esc(v[0].f.fecha)}</td><td>${esc((FMTS[x.fmt]||FMTS.clavel).name+' · '+v.map(y=>y.f.var).join(', '))}</td><td>${esc(v.map(y=>y.dict||'—').join(', '))}</td><td><button class="btn" style="min-height:38px" data-o="${i}">Abrir</button></td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Aún no hay registros guardados.</p>'}
 function applyLabels(){$('hSub').textContent=FM.sub;$('hTitle').textContent=FM.title;$('lEsq').textContent=FM.rec;$('lCan').textContent=FM.can;$('wPct').style.display=FM.key=='fillers'?'':'none';$('fmtName').textContent=FM.name;document.title='Aseguramiento '+FM.name}
-function load(){setFmt(R.fmt);applyLabels();F.forEach(k=>$(k).value=S.f[k]??'');render();renderV()}
+function load(){setFmt(R.fmt);applyLabels();F.forEach(k=>$(k).value=S.f[k]??'');render();renderV();renderVerd()}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+const VS=()=>{const a=R.vs.filter(v=>v.f.var||v.f.esq);return a.length?a:[S]};
 const draft=()=>LS.set('draft',R);
 const newR=k=>({id:Date.now(),fmt:k||'clavel',vs:[blank(k)],cur:0});
 const toR=x=>{if(!x)return newR();if(!x.vs)x={id:x.id,vs:[x],cur:0};x.fmt=x.fmt||'clavel';return x};
 const setR=x=>{R=toR(x);if(R.cur>=R.vs.length)R.cur=0;S=R.vs[R.cur]};
 const DC={'Aprobado':'#1f6b45','Segunda muestra':'#a15c00','Rechazado':'#c2185b','Registrado':'#1f6b45'};
-function renderV(){$('vtabs').innerHTML=R.vs.map((v,i)=>`<button data-v="${i}" class="${i==R.cur?'on':''}">${esc(v.f.var||'Variedad '+(i+1))}${v.dict&&v.f.esq&&R.fmt=='clavel'?`<span class="d" style="background:${DC[v.dict]}">${v.dict[0]}</span>`:''}</button>`).join('')+'<button data-va="1">+ Agregar variedad</button>'+(R.vs.length>1?'<button data-vr="1" style="color:var(--pink)">Quitar esta</button>':'')}
-F.forEach(k=>$(k).addEventListener('input',e=>{S.f[k]=e.target.value;if(k=='fecha'&&e.target.value){S.f.semana=isoWeek(new Date(e.target.value+'T12:00'));$('semana').value=S.f.semana}if(SH.includes(k))R.vs.forEach(v=>{for(const j of SH)v.f[j]=S.f[j]});if(['esq','can','pct'].includes(k))render();else renderVerd();renderV();draft()}));
+function vsum(v,i){const keep=S;S=v;const r=calc();renderVerd();const d=S.dict;S=keep;return{r,d}}
+function renderV(){const done=R.vs.map((v,i)=>[v,i]).filter(([v,i])=>i!=R.cur);$('vdone').hidden=!done.length;
+ $('vcurH').textContent=`Variedad ${R.cur+1} · en revisión`;$('bDel').hidden=R.vs.length<2;
+ $('vlist').innerHTML=done.map(([v,i])=>{const {r,d}=vsum(v,i);return`<details class="vd"><summary><span class="vn">${i+1}. ${esc(v.f.var||'Sin nombre')}</span><span class="vm">${r.pct.toFixed(1)}%${FM.key=='clavel'&&d?` · <b style="color:${DC[d]}">${esc(d)}</b>`:''}</span></summary>
+ <div class="vb"><div class="kpis"><div><b>${esc(v.f.esq||'–')}</b><span>${FM.rec}</span></div><div><b>${r.tot}</b><span>Defectuosos</span></div><div><b>${r.obs}</b><span>${r.esqT?FM.rev:'Observaciones'}</span></div></div>
+ <table>${D.filter(it=>r.cnt[it]).map(it=>`<tr><td>${it}. ${esc(ITEMS[it-1])}</td><td style="text-align:right"><b>${r.cnt[it]}</b></td></tr>`).join('')||'<tr><td>Sin defectos registrados</td></tr>'}</table>
+ <p class="hint" style="margin:8px 0">${(v.fotos||[]).length} foto(s) · ${r.mx?'Ítem más alto: '+r.mx+'. '+esc(ITEMS[r.mx-1]):''}</p><button class="btn" data-v="${i}" style="max-width:none;width:100%">Abrir para editar</button></div></details>`}).join('')}
+F.forEach(k=>$(k).addEventListener('input',e=>{S.f[k]=e.target.value;if(k=='fecha'&&e.target.value){S.f.semana=isoWeek(new Date(e.target.value+'T12:00'));$('semana').value=S.f.semana}if(SH.includes(k))R.vs.forEach(v=>{for(const j of SH)v.f[j]=S.f[j]});if(['esq','can','pct'].includes(k))render();if(k=='var'){const h=$('vcurH');h.textContent=`Variedad ${R.cur+1} · ${S.f.var||'en revisión'}`}renderVerd();draft()}));
 function pickFmt(cb){$('fmtDlg').hidden=false;$('fmtDlg').onclick=e=>{const b=e.target.closest('[data-fmt]');if(!b)return;if(b.dataset.fmt=='x'){$('fmtDlg').hidden=true;return}$('fmtDlg').hidden=true;cb(b.dataset.fmt)}}
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#fmtDlg'))return;const d=b.dataset;
  if(d.t!=null){S.tab=+d.t;renderCan()}
  else if(d.bp!=null||d.bm!=null){const b=S.canas[S.tab].bol[d.bp??d.bm],it=d.i,y=scrollY;b[it]=Math.max(0,(b[it]||0)+(d.bp!=null?1:-1));renderCan();renderVerd();scrollTo(0,y)}
  else if(d.fd!=null){S.fotos.splice(+d.fd,1);renderFotos()}
- else if(d.v!=null){R.cur=+d.v;S=R.vs[R.cur];load();scrollTo(0,0)}
+ else if(d.v!=null){R.cur=+d.v;S=R.vs[R.cur];load();document.querySelector('.vcur').scrollIntoView();toast('Editando '+(S.f.var||'variedad'))}
  else if(d.va){const n=blank(R.fmt);for(const j of SH)n.f[j]=S.f[j];if(R.fmt=='fillers'){n.f.can=S.f.can;n.f.pct=S.f.pct}R.vs.push(n);R.cur=R.vs.length-1;S=n;load();toast('Variedad agregada');setTimeout(()=>$('var').focus(),50)}
  else if(d.vr){if(Date.now()-(window._vr||0)>3000){window._vr=Date.now();toast('Toca otra vez para quitar esta variedad');return}R.vs.splice(R.cur,1);R.cur=Math.max(0,R.cur-1);S=R.vs[R.cur];load();toast('Variedad quitada')}
  else if(d.o!=null){setR(JSON.parse(JSON.stringify(LS.get('hist',[])[d.o])));load();scrollTo(0,0);toast('Registro abierto')}
  else return;draft()});
 $('bNew').onclick=()=>pickFmt(k=>{setR(newR(k));load();draft();scrollTo(0,0);toast('Nuevo aseguramiento '+FM.name)});
 $('fmtChip').onclick=()=>pickFmt(k=>{if(k==R.fmt)return;setR(newR(k));load();draft();scrollTo(0,0);toast('Formato '+FM.name)});
-$('bSave').onclick=()=>{const bad=R.vs.findIndex(v=>!v.f.esq||!v.f.var);if(bad>=0){toast(`Falta nombre o cantidad en la variedad ${bad+1}`);return}const h=LS.get('hist',[]);const i=h.findIndex(x=>x.id==R.id);const c=JSON.parse(JSON.stringify(R));i<0?h.unshift(c):h[i]=c;LS.set('resp',S.f.resp);toast(LS.set('hist',h.slice(0,200))?'Guardado':'Sin espacio: borra fotos de registros viejos');renderHist()};
+function saveR(quiet){const h=LS.get('hist',[]);const i=h.findIndex(x=>x.id==R.id);const c=JSON.parse(JSON.stringify(R));i<0?h.unshift(c):h[i]=c;LS.set('resp',S.f.resp);const ok=LS.set('hist',h.slice(0,200));draft();renderHist();if(!quiet||!ok)toast(ok?'Guardado':'Sin espacio: borra fotos de registros viejos');return ok}
+$('bSave').onclick=()=>{const bad=R.vs.findIndex(v=>(v.f.esq||v.f.var)&&(!v.f.esq||!v.f.var));if(bad>=0){toast(`Falta nombre o cantidad en la variedad ${bad+1}`);return}saveR()};
+$('bDone').onclick=()=>{if(!S.f.var||!S.f.esq){toast('Escribe el nombre y la cantidad de la variedad');return}S.done=true;
+ const e=R.vs.findIndex((v,i)=>i!=R.cur&&!v.done&&!v.f.var&&!v.f.esq);let n;if(e>=0){R.cur=e;n=R.vs[e]}else{n=blank(R.fmt);for(const j of SH)n.f[j]=S.f[j];if(R.fmt=='fillers'){n.f.can=S.f.can;n.f.pct=S.f.pct}R.vs.push(n);R.cur=R.vs.length-1}
+ const nm=S.f.var;S=n;load();saveR(true);toast(`${nm} guardada ✓ · nueva variedad`);document.querySelector('.vcur').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('var').focus(),400)};
+$('bDel').onclick=()=>{if(Date.now()-(window._vr||0)>3000){window._vr=Date.now();toast('Toca otra vez para quitar esta variedad');return}R.vs.splice(R.cur,1);R.cur=R.vs.length-1;S=R.vs[R.cur];load();draft();toast('Variedad quitada')};
 const cell=(ci,bi)=>FM.key=='fillers'?`Bandeja ${bi+1}`:`Canastilla ${ci+1} · Bolsa ${bi+1}`;
-$('bCopy').onclick=async()=>{const keep=S,ALL=[];for(const vv of R.vs){S=vv;renderVerd();const r=calc();const L=[["Formato",FM.name],["Fecha",S.f.fecha],["Semana",S.f.semana],["Responsable",S.f.resp],["Variedad",S.f.var],[FM.rec,S.f.esq],[FM.can,S.f.can],...(r.p?r.p.rows.map(x=>[x[0],x[1]]).concat(r.p.rows.map(x=>[x[2],x[3]])):[]),[],["Ítem","Defectuosos"]];
+$('bCopy').onclick=async()=>{const keep=S,ALL=[];for(const vv of VS()){S=vv;renderVerd();const r=calc();const L=[["Formato",FM.name],["Fecha",S.f.fecha],["Semana",S.f.semana],["Responsable",S.f.resp],["Variedad",S.f.var],[FM.rec,S.f.esq],[FM.can,S.f.can],...(r.p?r.p.rows.map(x=>[x[0],x[1]]).concat(r.p.rows.map(x=>[x[2],x[3]])):[]),[],["Ítem","Defectuosos"]];
  D.forEach(i=>L.push([`${i}. ${ITEMS[i-1]}`,r.cnt[i]]));
  L.push([],["Total defectuosos",r.tot],[r.esqT?FM.rev:"Total observaciones",r.obs],["% defectuosos",r.pct.toFixed(2)+"%"],["Ítem más alto",r.mx?`${r.mx}. ${ITEMS[r.mx-1]}`:""],...r.gs.map(g=>[g[0],gtxt(g)]),["Resultado",S.dict||""],[],[FM.qL],...S.canas.flatMap((c,ci)=>c.bol.map((_,bi)=>[cell(ci,bi),(c.q||[])[bi]??""])),[],["Fotos de evidencia",(S.fotos||[]).length],...(S.fotos||[]).map((f,i)=>[`Foto ${i+1}`,`${f.ref}: ${lbl(f)}`]),["Observaciones",S.f.obs],["Firma",S.f.firma]);
  ALL.push(...L,[],[])}S=keep;renderVerd();const L=ALL;
@@ -269,7 +290,7 @@ function chartsPage(doc,W,G,r,title,dict){doc.addPage();doc.setFillColor(...G);d
  z.textAlign='left';const rows=[['Defectuosos',r.tot,'#c2185b'],[r.esqT?FM.rev:'Observaciones',r.obs,'#e4f2e9'],['Sanos',Math.max(0,r.obs-r.tot),'#1f6b45'],...r.gs.map(g=>[g[0],gtxt(g),COL[g[0]]]),[FM.key=='clavel'?'Dictamen':'Resultado',dict,'#1f6b45']].slice(0,7);
  rows.forEach(([l,v,c],j)=>{const yy=90+j*42;z.fillStyle=c;z.fillRect(440,yy-15,16,16);z.strokeStyle='#ccc';z.strokeRect(440,yy-15,16,16);z.fillStyle='#14201a';z.font='16px Inter,Arial';z.fillText(l,466,yy);z.font='bold 16px Inter,Arial';z.fillText(String(v),700,yy)});
  doc.addImage(c2.toDataURL('image/jpeg',.88),'JPEG',12,22+h1+6,W-24,(W-24)*420/900)}
-function pdfAll(doc,W,G){const rs=R.vs.map(v=>{S=v;renderVerd();return{f:v.f,r:calc(),d:S.dict||'—'}});const cnt=Array(ITEMS.length+1).fill(0);rs.forEach(o=>o.r.cnt.forEach((c,i)=>cnt[i]+=c));
+function pdfAll(doc,W,G){const rs=VS().map(v=>{S=v;renderVerd();return{f:v.f,r:calc(),d:S.dict||'—'}});const cnt=Array(ITEMS.length+1).fill(0);rs.forEach(o=>o.r.cnt.forEach((c,i)=>cnt[i]+=c));
  const sum=k=>rs.reduce((a,o)=>a+(+o.r[k]||0),0),tot=sum('tot'),obs=sum('obs'),esqT=sum('esqT'),gs=GRP.map(([g,its])=>[g,its.reduce((a,i)=>a+cnt[i],0)]);
  doc.addPage();doc.setFillColor(...G);doc.rect(0,0,W,16,'F');doc.setTextColor(255);doc.setFontSize(13);doc.setFont(undefined,'bold');doc.text(`Consolidado general ${FM.name} — ${rs.length} variedades · ${rs[0].f.fecha||''}`,12,10.5);doc.setFont(undefined,'normal');doc.setTextColor(20);
  const cl=FM.key=='clavel';
@@ -299,11 +320,11 @@ const small=f=>new Promise(ok=>{const key=fkey(f);if(SM.has(key))return ok();con
 $('bPdf').onclick=async()=>{const keep=S;try{toast('Generando PDF…');await Promise.all(R.vs.flatMap(v=>(v.fotos||[]).map(f=>small(f))));
  if(!window.jspdf){toast('No cargó el generador de PDF');return}
  const doc=new jspdf.jsPDF({unit:'mm',format:'letter',compress:true}),W=doc.internal.pageSize.getWidth(),G=[31,107,69];
- setFmt(R.fmt);R.vs.forEach((v,i)=>{S=v;renderVerd();if(i)doc.addPage();pdfVar(doc,W,G)});
- if(R.vs.length>1)pdfAll(doc,W,G);
+ setFmt(R.fmt);VS().forEach((v,i)=>{S=v;renderVerd();if(i)doc.addPage();pdfVar(doc,W,G)});
+ if(VS().length>1)pdfAll(doc,W,G);
  S=keep;renderVerd();const f=S.f;
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${i} de ${n}`,W-12,272,{align:'right'})}
- const name=R.vs.length>1?`Aseguramiento_${FM.name}_${R.vs.length}_variedades_${f.fecha||''}.pdf`:`Aseguramiento_${FM.name}_${(f.var||'').replace(/\W+/g,'_')}_${f.fecha||''}.pdf`;
+ const name=VS().length>1?`Aseguramiento_${FM.name}_${VS().length}_variedades_${f.fecha||''}.pdf`:`Aseguramiento_${FM.name}_${(f.var||'').replace(/\W+/g,'_')}_${f.fecha||''}.pdf`;
  doc.save(name);toast('PDF generado ('+Math.max(1,Math.round(doc.output('blob').size/1024))+' KB)')}catch(e){S=keep;renderVerd();toast('No se pudo generar el PDF')}};
 {const dr=LS.get('draft',null);if(dr){setR(dr);load()}else{setR(null);load();pickFmt(k=>{setR(newR(k));load();draft()})}}
 }
