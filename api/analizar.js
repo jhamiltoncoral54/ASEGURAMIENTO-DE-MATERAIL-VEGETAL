@@ -13,15 +13,17 @@ Reglas:
 - Clavel usa el formato "clavel"; Limonium, Sinensis, Statice u otros fillers usan "fillers".
 - La nota del inspector manda: si dice cantidades, úsalas tal cual. Si no hay cantidades, cuenta en las fotos las plantas/esquejes afectados por cada causa (estimación prudente, mínimo 1 si el daño es visible).
 - Usa solo números de ítem de defecto del formato elegido (no uses el ítem de cantidad 9 en clavel ni 6 en fillers como defecto).
-- Para cada foto indica la causa principal y 1 a 3 marcas circulares sobre el daño: x e y son la posición del centro como fracción del ancho y alto de la imagen (0 a 1), r el radio como fracción del ancho (0.04 a 0.15).
+- Para cada foto revisa con cuidado el ÁREA FOLIAR (hojas, ápices, bordes, envés visible) y también tallo, base y raíz. Localiza cada síntoma visible: punteado o raspado plateado de trips, manchas necróticas o moho gris de botrytis, clorosis o amarillamiento, quemado de puntas, lesiones de bacteria, daño mecánico (rasgados, quiebres), deshidratación, mordeduras de babosa, raíz escasa o dañada.
+- Marca CADA síntoma con un círculo ajustado que lo encierre: x e y son el centro como fracción del ancho y alto de la imagen (0 a 1, origen arriba a la izquierda), r es el radio como fracción del ancho (0.03 a 0.15), lo más pequeño posible que encierre la lesión. Máximo 6 marcas por foto. No marques fondo, manos, guantes, papeles ni bandejas.
+- Si no ves síntomas en una foto, deja "marcas" vacío.
 - Escribe en español, breve y técnico.
 Responde SOLO con un JSON válido, sin texto adicional, con esta forma:
-{"formato":"clavel|fillers","producto":"Clavel|Limonium|Sinensis|Statice|...","variedad":"","cantidad_recibida":null,"hallazgos":[{"item":0,"cantidad":0}],"fotos":[{"indice":0,"item":0,"descripcion":"","marcas":[{"x":0.5,"y":0.5,"r":0.08}]}],"observaciones":""}`;
+{"formato":"clavel|fillers","producto":"Clavel|Limonium|Sinensis|Statice|...","variedad":"","cantidad_recibida":null,"hallazgos":[{"item":0,"cantidad":0}],"fotos":[{"indice":0,"item":0,"descripcion":"","marcas":[{"x":0.5,"y":0.5,"r":0.06,"sintoma":""}]}],"observaciones":""}`;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
   try {
-    const { nota = '', producto = '', cantidad = '', fotos = [] } = req.body || {};
+    const { nota = '', producto = '', cantidad = '', fotos = [], modo = '' } = req.body || {};
     if (!fotos.length && !nota) return res.status(400).json({ error: 'Agrega fotos o una nota' });
     const content = [{ type: 'text', text: `Producto indicado: ${producto || 'no indicado (dedúcelo)'}\nCantidad recibida indicada: ${cantidad || 'no indicada'}\nNota del inspector: ${nota || '(sin nota)'}\nFotos adjuntas: ${fotos.length} (índices 0 a ${Math.max(0, fotos.length - 1)} en orden).` }];
     fotos.slice(0, 20).forEach((f, i) => {
