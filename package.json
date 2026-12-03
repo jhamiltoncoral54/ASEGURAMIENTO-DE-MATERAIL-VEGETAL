@@ -4,6 +4,6 @@
   "type": "module",
   "dependencies": {
     "@vercel/blob": "^1.1.1",
-    "ai": "^5.0.0"
+    "ai": "^6.0.0"
   }
 }
