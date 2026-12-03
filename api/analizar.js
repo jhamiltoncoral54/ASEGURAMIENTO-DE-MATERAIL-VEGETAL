@@ -1,0 +1,44 @@
+import { generateText } from 'ai';
+
+const CLAVEL = { 9: 'Número de esquejes por bolsa', 10: 'Baja raíz', 11: 'Torcidos', 12: 'Clasificación según su grado 1 ó A', 13: 'Puntas quemadas', 14: 'Base rajada', 15: 'Trips', 16: 'Bases amarillas', 17: 'Heterosporium', 18: 'Roseum', 19: 'Daño mecánico', 20: 'Babosa' };
+const FILLERS = { 6: 'Número de plántulas por bandeja', 7: 'Baja raíz', 8: 'Daño de raíz', 9: 'Daño mecánico', 10: 'Deshidratación', 11: 'Elongación', 12: 'Bacteria', 13: 'Trips', 14: 'Amarillamiento', 15: 'Botrytis', 16: 'Babosa', 17: 'Poco anclaje' };
+const list = o => Object.entries(o).map(([k, v]) => `${k}. ${v}`).join('\n');
+
+const SYSTEM = `Eres un inspector fitosanitario experto (MIPE) de una finca de flores en Colombia. Analizas fotos de material vegetal (esquejes de clavel o plántulas de fillers: Limonium, Sinensis, Statice) y la nota del inspector para diligenciar el formato de aseguramiento.
+Formato CLAVEL (esquejes, canastillas y bolsas). Ítems de defecto:
+${list(CLAVEL)}
+Formato FILLERS (Limonium, Sinensis, Statice y otros; bandejas). Ítems de defecto:
+${list(FILLERS)}
+Reglas:
+- Clavel usa el formato "clavel"; Limonium, Sinensis, Statice u otros fillers usan "fillers".
+- La nota del inspector manda: si dice cantidades, úsalas tal cual. Si no hay cantidades, cuenta en las fotos las plantas/esquejes afectados por cada causa (estimación prudente, mínimo 1 si el daño es visible).
+- Usa solo números de ítem de defecto del formato elegido (no uses el ítem de cantidad 9 en clavel ni 6 en fillers como defecto).
+- Para cada foto indica la causa principal y 1 a 3 marcas circulares sobre el daño: x e y son la posición del centro como fracción del ancho y alto de la imagen (0 a 1), r el radio como fracción del ancho (0.04 a 0.15).
+- Escribe en español, breve y técnico.
+Responde SOLO con un JSON válido, sin texto adicional, con esta forma:
+{"formato":"clavel|fillers","producto":"Clavel|Limonium|Sinensis|Statice|...","variedad":"","cantidad_recibida":null,"hallazgos":[{"item":0,"cantidad":0}],"fotos":[{"indice":0,"item":0,"descripcion":"","marcas":[{"x":0.5,"y":0.5,"r":0.08}]}],"observaciones":""}`;
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
+  try {
+    const { nota = '', producto = '', cantidad = '', fotos = [] } = req.body || {};
+    if (!fotos.length && !nota) return res.status(400).json({ error: 'Agrega fotos o una nota' });
+    const content = [{ type: 'text', text: `Producto indicado: ${producto || 'no indicado (dedúcelo)'}\nCantidad recibida indicada: ${cantidad || 'no indicada'}\nNota del inspector: ${nota || '(sin nota)'}\nFotos adjuntas: ${fotos.length} (índices 0 a ${Math.max(0, fotos.length - 1)} en orden).` }];
+    fotos.slice(0, 20).forEach((f, i) => {
+      content.push({ type: 'text', text: `Foto ${i}:` });
+      content.push({ type: 'image', image: Buffer.from(String(f).split(',')[1] || '', 'base64'), mediaType: 'image/jpeg' });
+    });
+    const { text } = await generateText({
+      model: process.env.AI_MODEL || 'anthropic/claude-sonnet-4.5',
+      system: SYSTEM,
+      messages: [{ role: 'user', content }],
+      maxOutputTokens: 2500,
+      temperature: 0.2
+    });
+    const m = text.match(/\{[\s\S]*\}/);
+    if (!m) return res.status(502).json({ error: 'Respuesta no válida del análisis', raw: text.slice(0, 500) });
+    res.status(200).json(JSON.parse(m[0]));
+  } catch (e) {
+    res.status(500).json({ error: String(e.message || e) });
+  }
+}

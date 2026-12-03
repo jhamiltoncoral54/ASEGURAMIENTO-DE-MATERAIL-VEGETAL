@@ -68,6 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 .vd summary::after{content:'▾';color:var(--mut)}.vd[open] summary::after{content:'▴'}.vn{font-weight:700}.vm{margin-left:auto;font-size:14px;color:var(--mut)}.vb{padding:0 14px 14px}
 .vcur{border:2px solid var(--leaf)}
 .cloud{display:inline-block;margin-top:10px;font-size:13px;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.15)}.cloud[data-s=off]{background:#fff3dd;color:#7a4a00}
+.aiCard{border:2px solid var(--pink)}.aiF{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.aiF div{position:relative}.aiF img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.aiF button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:14px;border:0;background:rgba(0,0,0,.6);color:#fff}
 .chipF{margin-top:10px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.15);color:#fff;font:500 14px Inter}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}.dlg[hidden]{display:none}
 .dlgc{background:var(--card);border-radius:16px;padding:18px;max-width:460px;width:100%;display:grid;gap:10px;max-height:94vh;overflow:auto}
@@ -79,6 +80,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 </style></head><body>
 <header><div class="wrap"><small id="hSub"></small><h1 id="hTitle"></h1><button id="fmtChip" class="chipF">Formato: <b id="fmtName"></b> · cambiar</button> <span id="cloud" class="cloud"></span></div></header>
 <main class="wrap">
+<section class="card aiCard"><h2>Aseguramiento automático</h2><p class="hint" style="margin-bottom:10px">Sube las fotos y escribe una nota con la variedad y lo encontrado. La app identifica el producto, cuenta los defectos por ítem, marca el daño en cada foto y diligencia el formato. Luego solo revisas y generas el PDF.</p><button class="btn" id="bAI" style="max-width:none;width:100%;background:var(--pink);color:#fff;border-color:var(--pink);min-height:52px;font-size:16px">Hacer aseguramiento automático</button></section>
+
 <section class="card"><h2>Datos del aseguramiento</h2>
 <div class="grid">
 <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
@@ -90,7 +93,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 
 <section class="card vcur"><h2 id="vcurH">Variedad 1 · en revisión</h2>
 <div class="grid">
-<div class="full"><label for="var">Nombre de la variedad</label><input id="var"></div>
+<div><label for="prod">Producto</label><select id="prod"></select></div><div><label for="var">Nombre de la variedad</label><input id="var"></div>
 <div><label for="esq" id="lEsq">Esquejes recibidos</label><input id="esq" type="number" inputmode="numeric" min="0"></div>
 <div><label for="can" id="lCan">Canastillas recibidas</label><input id="can" type="number" inputmode="numeric" min="0"></div>
 <div id="wPct"><label for="pct">% de muestra</label><input id="pct" type="number" inputmode="decimal" min="0" step="0.5"></div>
@@ -125,6 +128,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 </main>
 <div class="bar"><button id="bNew">Nuevo</button><button id="bCopy">Copiar para Excel</button><button id="bPdf">PDF</button><button id="bSave" class="pri">Guardar</button></div>
 <div class="toast" id="toast"></div>
+<div id="aiDlg" class="dlg" hidden><div class="dlgc" style="max-width:560px"><h2>Aseguramiento automático</h2>
+<div class="grid"><div><label for="aiProd">Producto</label><select id="aiProd"><option value="">Detectar automáticamente</option><option>Clavel</option><option>Limonium</option><option>Sinensis</option><option>Statice</option><option>Otro filler</option></select></div>
+<div><label for="aiCant">Cantidad recibida</label><input id="aiCant" type="number" inputmode="numeric" min="1" placeholder="Ej. 3456"></div>
+<div class="full"><label for="aiNota">Nota: variedad y lo encontrado</label><textarea id="aiNota" rows="4" placeholder="Ej. Limonium Blue Fantasia. Trips en 4 plántulas, botrytis en 2, poco anclaje en la bandeja 3."></textarea></div></div>
+<div style="display:flex;gap:8px"><label class="btn" for="aiCam" style="display:flex;align-items:center;justify-content:center;max-width:none;cursor:pointer;color:var(--ink)">Tomar foto</label><label class="btn" for="aiGal" style="display:flex;align-items:center;justify-content:center;max-width:none;cursor:pointer;color:var(--ink)">Desde galería</label></div>
+<input id="aiCam" type="file" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"><input id="aiGal" type="file" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px">
+<div id="aiFotos" class="aiF"></div><p id="aiSt" class="hint" style="margin:0"></p>
+<div style="display:flex;gap:8px"><button class="btn" id="aiCancel">Cancelar</button><button class="btn" id="aiGo" style="background:var(--leaf);color:#fff;border-color:var(--leaf)">Analizar y diligenciar</button></div></div></div>
 <div id="mkDlg" class="dlg" hidden><div class="dlgc" style="max-width:720px"><h2>Marcar el daño</h2><p class="hint" style="margin:0"><b id="mkLbl"></b> — toca la foto donde está el daño. Puedes poner varias marcas.</p>
 <div style="text-align:center"><div id="mkWrap" style="position:relative;display:inline-block;cursor:crosshair;line-height:0;max-width:100%"><img id="mkImg" alt="Foto a marcar" style="display:block;max-width:100%;max-height:58vh;border-radius:10px"><svg id="mkSvg" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg></div></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="mkN" class="hint" style="margin:0;flex:1 1 100%"></span><span class="hint" style="margin:0">Tamaño:</span><button class="tabB" data-sz=".05">Pequeña</button><button class="tabB on" data-sz=".08">Mediana</button><button class="tabB" data-sz=".14">Grande</button></div>
@@ -163,7 +174,7 @@ async function boot(){DB=await idb();
   try{navigator.storage?.persist?.()}catch(e){}}
  else for(const k of KEYS){try{const raw=localStorage.getItem(k);if(raw!=null)C[k]=JSON.parse(raw)}catch(e){}}}
 async function space(){try{const e=await navigator.storage.estimate();const mb=x=>(x/1048576).toFixed(x<1048576*10?1:0);$('space').textContent=`Espacio usado: ${mb(e.usage)} MB de ${e.quota>1073741824?(e.quota/1073741824).toFixed(1)+' GB':mb(e.quota)+' MB'} disponibles para la app.`}catch(e){}}
-const F=["fecha","semana","resp","var","esq","can","pct","obs","firma"];
+const F=["fecha","semana","resp","prod","var","esq","can","pct","obs","firma"];
 let S,R;const SH=['fecha','semana','resp','obs','firma'];
 const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 function blank(k){const d=new Date();return{id:Date.now(),f:{fecha:d.toISOString().slice(0,10),semana:isoWeek(d),resp:LS.get('resp',''),var:'',esq:'',can:k=='fillers'?72:'',pct:5,obs:'',firma:LS.get('resp','')},canas:[],tab:0,fotos:[]}}
@@ -219,8 +230,10 @@ function renderVerd(){const r=calc(),v=$('verd');if(!r.p){v.className='verd';v.i
  v.className='verd '+cls;S.dict=t;
  v.innerHTML=`<label>${FM.key=='clavel'?'Dictamen':'Resultado'}</label><div class="big">${FM.key=='clavel'?t:r.pct.toFixed(2)+'% defectuosos'}</div><div class="kpis"><div><b>${r.tot}</b><span>Total defectuosos</span></div><div><b>${r.obs}</b><span>${r.esqT?FM.rev:'Total observaciones'}</span></div><div><b>${r.pct.toFixed(1)}%</b><span>Defectuosos</span></div></div><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`}
 function renderHist(){const h=LS.get('hist',[]);$('hist').innerHTML=h.length?`<table><thead><tr><th>Fecha</th><th>Formato · variedades</th><th>Resultado</th><th></th></tr></thead><tbody>${h.map((x,i)=>{const v=(x.vs||[x]).filter(y=>y.f.var||y.f.esq);if(!v.length)return'';return`<tr><td>${esc(v[0].f.fecha)}</td><td>${esc((FMTS[x.fmt]||FMTS.clavel).name+' · '+v.map(y=>y.f.var).join(', '))}</td><td>${esc(v.map(y=>y.dict||'—').join(', '))}</td><td><button class="btn" style="min-height:38px" data-o="${i}">Abrir</button></td></tr>`}).join('')}</tbody></table>`:'<p class="hint">Aún no hay registros guardados.</p>'}
-function applyLabels(){$('hSub').textContent=FM.sub;$('hTitle').textContent=FM.title;$('lEsq').textContent=FM.rec;$('lCan').textContent=FM.can;$('wPct').style.display=FM.key=='fillers'?'':'none';$('fmtName').textContent=FM.name;document.title='Aseguramiento '+FM.name}
-function load(){setFmt(R.fmt);applyLabels();F.forEach(k=>$(k).value=S.f[k]??'');render();renderV();renderVerd()}
+const PRODS={clavel:['Clavel'],fillers:['Limonium','Sinensis','Statice','Otro filler']};
+const ttl=v=>FM.key=='fillers'?`Aseguramiento material vegetal ${v.f.prod&&v.f.prod!='Otro filler'?v.f.prod:'fillers'}`:FM.title;
+function applyLabels(){$('prod').innerHTML=PRODS[FM.key].map(p=>`<option>${p}</option>`).join('');$('hSub').textContent=FM.sub;$('hTitle').textContent=FM.title;$('lEsq').textContent=FM.rec;$('lCan').textContent=FM.can;$('wPct').style.display=FM.key=='fillers'?'':'none';$('fmtName').textContent=FM.name;document.title='Aseguramiento '+FM.name}
+function load(){setFmt(R.fmt);applyLabels();if(!S.f.prod)S.f.prod=PRODS[FM.key][0];F.forEach(k=>$(k).value=S.f[k]??'');render();renderV();renderVerd()}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
 const VS=()=>{const a=R.vs.filter(v=>v.f.var||v.f.esq);return a.length?a:[S]};
 const draft=()=>{const ok=LS.set('draft',R);schedSync();return ok};
@@ -235,7 +248,7 @@ function renderV(){const done=R.vs.map((v,i)=>[v,i]).filter(([v,i])=>i!=R.cur);$
  <div class="vb"><div class="kpis"><div><b>${esc(v.f.esq||'–')}</b><span>${FM.rec}</span></div><div><b>${r.tot}</b><span>Defectuosos</span></div><div><b>${r.obs}</b><span>${r.esqT?FM.rev:'Observaciones'}</span></div></div>
  <table>${D.filter(it=>r.cnt[it]).map(it=>`<tr><td>${it}. ${esc(ITEMS[it-1])}</td><td style="text-align:right"><b>${r.cnt[it]}</b></td></tr>`).join('')||'<tr><td>Sin defectos registrados</td></tr>'}</table>
  <p class="hint" style="margin:8px 0">${(v.fotos||[]).length} foto(s) · ${r.mx?'Ítem más alto: '+r.mx+'. '+esc(ITEMS[r.mx-1]):''}</p><button class="btn" data-v="${i}" style="max-width:none;width:100%">Abrir para editar</button></div></details>`}).join('')}
-F.forEach(k=>$(k).addEventListener('input',e=>{S.f[k]=e.target.value;if(k=='fecha'&&e.target.value){S.f.semana=isoWeek(new Date(e.target.value+'T12:00'));$('semana').value=S.f.semana}if(SH.includes(k))R.vs.forEach(v=>{for(const j of SH)v.f[j]=S.f[j]});if(['esq','can','pct'].includes(k))render();if(k=='var'){const h=$('vcurH');h.textContent=`Variedad ${R.cur+1} · ${S.f.var||'en revisión'}`}renderVerd();draft()}));
+F.forEach(k=>$(k).addEventListener('input',e=>{S.f[k]=e.target.value;if(k=='fecha'&&e.target.value){S.f.semana=isoWeek(new Date(e.target.value+'T12:00'));$('semana').value=S.f.semana}if(SH.includes(k))R.vs.forEach(v=>{for(const j of SH)v.f[j]=S.f[j]});if(['esq','can','pct'].includes(k)){applyPend();render()}if(k=='var'){const h=$('vcurH');h.textContent=`Variedad ${R.cur+1} · ${S.f.var||'en revisión'}`}renderVerd();draft()}));
 function pickFmt(cb){$('fmtDlg').hidden=false;$('fmtDlg').onclick=e=>{const b=e.target.closest('[data-fmt]');if(!b)return;if(b.dataset.fmt=='x'){$('fmtDlg').hidden=true;return}$('fmtDlg').hidden=true;cb(b.dataset.fmt)}}
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#fmtDlg'))return;const d=b.dataset;
  if(d.t!=null){S.tab=+d.t;renderCan()}
@@ -264,6 +277,37 @@ addEventListener('online',()=>syncNow());
 async function pullCloud(){if(!CLOUD){toast('Disponible solo en el link de Vercel');return}try{toast('Buscando en la nube…');const ls=await (await fetch('/api/registro',{cache:'no-store'})).json();const h=LS.get('hist',[]);let n=0;
  for(const it of ls){if(h.some(x=>String(x.id)==it.id)||String(R.id)==it.id)continue;const r=await fetch('/api/registro?id='+encodeURIComponent(it.id),{cache:'no-store'});if(!r.ok)continue;h.unshift(await r.json());n++}
  h.sort((a,b)=>(b.id||0)-(a.id||0));LS.set('hist',h.slice(0,300));renderHist();toast(n?`${n} aseguramiento(s) recuperado(s)`:'Todo está al día')}catch(e){toast('No se pudo conectar con la nube')}}
+let AIF=[];
+const thumb=(src,max)=>new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.6))};im.onerror=()=>ok(null);im.src=src});
+function aiRender(){$('aiFotos').innerHTML=AIF.map((s,i)=>`<div><img src="${s}" alt="Foto ${i+1}"><button data-ar="${i}" aria-label="Quitar">×</button></div>`).join('');$('aiSt').textContent=AIF.length?`${AIF.length} foto(s)`:'Agrega al menos una foto o una nota.'}
+const aiAdd=async e=>{for(const f of [...e.target.files]){try{AIF.push(await shrink(f))}catch(x){}}e.target.value='';aiRender()};
+$('aiCam').addEventListener('change',aiAdd);$('aiGal').addEventListener('change',aiAdd);
+$('aiFotos').addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(b){AIF.splice(+b.dataset.ar,1);aiRender()}});
+$('bAI').onclick=()=>{AIF=[];$('aiNota').value='';$('aiCant').value='';$('aiProd').value='';aiRender();$('aiDlg').hidden=false};
+$('aiCancel').onclick=()=>{$('aiDlg').hidden=true};
+$('aiGo').onclick=async()=>{const nota=$('aiNota').value.trim(),cant=$('aiCant').value,prod=$('aiProd').value;
+ if(!AIF.length&&!nota){$('aiSt').textContent='Agrega fotos o una nota.';return}
+ if(!CLOUD){$('aiSt').textContent='El análisis automático funciona en el link de Vercel (material-vegetal-ub.vercel.app).';return}
+ if(!navigator.onLine){$('aiSt').textContent='Necesitas conexión a internet para el análisis.';return}
+ $('aiGo').disabled=true;$('aiSt').textContent='Analizando fotos y nota… puede tardar hasta un minuto.';
+ try{const small=(await Promise.all(AIF.map(s=>thumb(s,900)))).filter(Boolean);
+  const r=await fetch('/api/analizar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nota,producto:prod,cantidad:cant,fotos:small})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'Error en el análisis');aiApply(j,{nota,cant,prod});$('aiDlg').hidden=true}
+ catch(e){$('aiSt').textContent='No se pudo analizar: '+e.message}
+ $('aiGo').disabled=false};
+function applyPend(){if(!S.pend||!S.pend.length)return;fit();const units=S.canas.flatMap(c=>c.bol);if(!units.length)return;S.pend.forEach(h=>{const it=+h.item,n=Math.max(0,Math.round(+h.cantidad||0));if(!D.includes(it))return;for(let k=0;k<n;k++){const b=units[k%units.length];b[it]=(b[it]||0)+1}});S.pend=null}
+function aiApply(j,u){const fmt=(u.prod?u.prod=='Clavel':j.formato=='clavel')?'clavel':'fillers';
+ const has=R.vs.some(v=>v.f.var||v.f.esq||(v.fotos||[]).length);
+ if(R.fmt!=fmt){if(has)saveR(true);setR(newR(fmt));load()}
+ else if(S.f.var||S.f.esq||(S.fotos||[]).length){const n=blank(R.fmt);for(const k of SH)n.f[k]=S.f[k];if(R.fmt=='fillers'){n.f.can=S.f.can;n.f.pct=S.f.pct}S.done=true;R.vs.push(n);R.cur=R.vs.length-1;S=n}
+ setFmt(R.fmt);const P=PRODS[FM.key];
+ S.f.prod=u.prod&&P.includes(u.prod)?u.prod:(P.find(p=>p.toLowerCase()==String(j.producto||'').toLowerCase())||P[FM.key=='fillers'?3:0]);
+ S.f.var=j.variedad||S.f.var;S.f.esq=u.cant||j.cantidad_recibida||S.f.esq;
+ S.pend=j.hallazgos||[];applyPend();
+ S.fotos=S.fotos||[];AIF.forEach((src,i)=>{const a=(j.fotos||[]).find(x=>+x.indice==i)||{};S.fotos.push({src,nota:a.descripcion||'',causa:D.includes(+a.item)?+a.item:'',ref:'General',marks:(a.marks||a.marcas||[]).map(m=>({x:Math.min(1,Math.max(0,+m.x||.5)),y:Math.min(1,Math.max(0,+m.y||.5)),r:Math.min(.2,Math.max(.03,+m.r||.08))})),t:new Date().toISOString(),ia:true})});
+ const ob=[j.observaciones,u.nota&&!j.observaciones?u.nota:''].filter(Boolean).join(' ');if(ob){const t=`${S.f.var||'Variedad'}: ${ob}`;for(const v of R.vs)v.f.obs=(v.f.obs?v.f.obs+'\n':'')+t}
+ load();draft();renderV();
+ if(!S.f.esq){toast('Escribe la cantidad recibida para calcular el muestreo');$('esq').focus()}else{toast('Aseguramiento diligenciado: revisa y ajusta si hace falta');document.querySelector('.vcur').scrollIntoView({behavior:'smooth'})}}
 function saveR(quiet){const h=LS.get('hist',[]);const i=h.findIndex(x=>x.id==R.id);const c=JSON.parse(JSON.stringify(R));i<0?h.unshift(c):h[i]=c;LS.set('resp',S.f.resp);const ok=LS.set('hist',h.slice(0,300));draft();syncNow();renderHist();if(!quiet||!ok)toast(ok?'Guardado':'No se pudo guardar');space();return ok}
 $('bSave').onclick=()=>{const bad=R.vs.findIndex(v=>(v.f.esq||v.f.var)&&(!v.f.esq||!v.f.var));if(bad>=0){toast(`Falta nombre o cantidad en la variedad ${bad+1}`);return}saveR()};
 $('bDone').onclick=()=>{if(!S.f.var||!S.f.esq){toast('Escribe el nombre y la cantidad de la variedad');return}S.done=true;
@@ -281,7 +325,7 @@ const COL={'Calidad':'#1f6b45','Sanidad 1':'#c2185b','Sanidad 2':'#a15c00','Sani
 const dColor=(d,G)=>d=='Rechazado'?[194,24,91]:d=='Segunda muestra'?[161,92,0]:G;
 function pdfVar(doc,W,G){const r=calc(),f=S.f;
  doc.setFillColor(...G);doc.rect(0,0,W,24,'F');doc.setTextColor(255);doc.setFontSize(9);doc.text(FM.sub.toUpperCase(),12,8);
- doc.setFontSize(14);doc.setFont(undefined,'bold');doc.text(FM.title,12,17);doc.setFont(undefined,'normal');doc.setTextColor(20);
+ doc.setFontSize(14);doc.setFont(undefined,'bold');doc.text(ttl(S),12,17);doc.setFont(undefined,'normal');doc.setTextColor(20);
  const at=(o)=>doc.autoTable(Object.assign({theme:'grid',styles:{fontSize:9,cellPadding:1.8},headStyles:{fillColor:G},margin:{left:12,right:12}},o));
  const y=()=>doc.lastAutoTable.finalY+6;
  at({startY:30,body:[['Fecha',f.fecha,'Semana',f.semana],['Responsable',f.resp,'Variedad',f.var],[FM.rec,f.esq,FM.can,f.can],...(r.p?r.p.rows:[])],columnStyles:{0:{fontStyle:'bold'},2:{fontStyle:'bold'}}});
