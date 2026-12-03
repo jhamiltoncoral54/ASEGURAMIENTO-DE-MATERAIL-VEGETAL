@@ -30,13 +30,33 @@ export default async function handler(req, res) {
       content.push({ type: 'text', text: `Foto ${i}:` });
       content.push({ type: 'image', image: Buffer.from(String(f).split(',')[1] || '', 'base64'), mediaType: 'image/jpeg' });
     });
-    const { text } = await generateText({
-      model: process.env.AI_MODEL || 'anthropic/claude-sonnet-4.5',
-      system: SYSTEM,
-      messages: [{ role: 'user', content }],
-      maxOutputTokens: 2500,
-      temperature: 0.2
-    });
+    let text;
+    if (process.env.GEMINI_API_KEY) {
+      const parts = content.map(c => c.type === 'text' ? { text: c.text } : { inline_data: { mime_type: 'image/jpeg', data: c.image.toString('base64') } });
+      const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        body: JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2, maxOutputTokens: 4000, responseMimeType: 'application/json' } })
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error('Gemini: ' + (j.error?.message || r.status));
+      text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+    } else {
+      try {
+        ({ text } = await generateText({
+          model: process.env.AI_MODEL || 'anthropic/claude-sonnet-4.5',
+          system: SYSTEM,
+          messages: [{ role: 'user', content }],
+          maxOutputTokens: 2500,
+          temperature: 0.2
+        }));
+      } catch (e) {
+        const m = String(e.message || e);
+        if (/credit card|credit/i.test(m)) return res.status(503).json({ error: 'El análisis automático aún no está activado: falta activar el servicio de IA en Vercel (tarjeta en AI Gateway o clave GEMINI_API_KEY).', code: 'NO_AI' });
+        throw e;
+      }
+    }
     const m = text.match(/\{[\s\S]*\}/);
     if (!m) return res.status(502).json({ error: 'Respuesta no válida del análisis', raw: text.slice(0, 500) });
     res.status(200).json(JSON.parse(m[0]));
