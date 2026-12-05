@@ -277,6 +277,11 @@ async function syncNow(){if(!CLOUD||!R)return;if(syncing){dirty=true;return}sync
  catch(e){cloudMark('☁ Sin conexión: se subirá automáticamente','off')}
  syncing=false;if(dirty)schedSync()}
 addEventListener('online',()=>syncNow());
+async function openHash(){const m=location.hash.match(/^#r(\d+)$/);if(!m||!CLOUD)return;const id=m[1];if(String(R.id)==id)return;
+ try{toast('Abriendo aseguramiento…');const r=await fetch('/api/registro?id='+id,{cache:'no-store'});if(!r.ok)throw 0;const rec=await r.json();
+  if(R.vs.some(v=>v.f.var||v.f.esq||(v.fotos||[]).length))saveR(true);
+  const h=LS.get('hist',[]);const i=h.findIndex(x=>String(x.id)==id);i<0?h.unshift(rec):h[i]=rec;LS.set('hist',h);
+  setR(JSON.parse(JSON.stringify(rec)));load();draft();scrollTo(0,0);toast('Aseguramiento abierto')}catch(e){toast('No se pudo abrir ese aseguramiento')}}
 async function pullCloud(){if(!CLOUD){toast('Disponible solo en el link de Vercel');return}try{toast('Buscando en la nube…');const ls=await (await fetch('/api/registro',{cache:'no-store'})).json();const h=LS.get('hist',[]);let n=0;
  for(const it of ls){if(h.some(x=>String(x.id)==it.id)||String(R.id)==it.id)continue;const r=await fetch('/api/registro?id='+encodeURIComponent(it.id),{cache:'no-store'});if(!r.ok)continue;h.unshift(await r.json());n++}
  h.sort((a,b)=>(b.id||0)-(a.id||0));LS.set('hist',h.slice(0,300));renderHist();toast(n?`${n} aseguramiento(s) recuperado(s)`:'Todo está al día')}catch(e){toast('No se pudo conectar con la nube')}}
@@ -412,6 +417,6 @@ $('bPdf').onclick=async()=>{const keep=S;try{toast('Generando PDF…');await Pro
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${i} de ${n}`,W-12,272,{align:'right'})}
  const name=VS().length>1?`Aseguramiento_${FM.name}_${VS().length}_variedades_${f.fecha||''}.pdf`:`Aseguramiento_${FM.name}_${(f.var||'').replace(/\W+/g,'_')}_${f.fecha||''}.pdf`;
  doc.save(name);toast('PDF generado ('+Math.max(1,Math.round(doc.output('blob').size/1024))+' KB)')}catch(e){S=keep;renderVerd();toast('No se pudo generar el PDF')}};
-boot().then(()=>{showSig();space();$('bPull').onclick=pullCloud;cloudMark(CLOUD?'☁ Guardado en línea activo':'☁ Guardado en línea: solo en el link de Vercel');setTimeout(syncNow,1500);const dr=LS.get('draft',null);if(dr){setR(dr);load()}else{setR(null);load();pickFmt(k=>{setR(newR(k));load();draft()})}});
+boot().then(()=>{showSig();space();$('bPull').onclick=pullCloud;cloudMark(CLOUD?'☁ Guardado en línea activo':'☁ Guardado en línea: solo en el link de Vercel');setTimeout(syncNow,1500);openHash();addEventListener('hashchange',openHash);const dr=LS.get('draft',null);if(dr){setR(dr);load()}else{setR(null);load();pickFmt(k=>{setR(newR(k));load();draft()})}});
 }
 </script></body></html>
