@@ -128,7 +128,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 
 <section class="card"><h2>Historial en este celular</h2><p class="hint">Se guarda solo en este celular, en el almacenamiento ampliado del navegador. <span id="space"></span></p><button class="btn" id="bPull" style="max-width:none;width:100%;margin-bottom:10px">☁ Recuperar aseguramientos desde la nube</button><div id="hist"></div></section>
 </main>
-<div class="bar"><button id="bNew">Nuevo</button><button id="bCopy">Copiar para Excel</button><button id="bPdf">PDF</button><button id="bInf">Informe</button><button id="bSave" class="pri">Guardar</button></div>
+<div class="bar"><button id="bNew">Nuevo</button><button id="bCopy">Copiar para Excel</button><button id="bPdf">Informe PDF</button><button id="bSave" class="pri">Guardar</button></div>
 <div class="toast" id="toast"></div>
 <div id="aiDlg" class="dlg" hidden><div class="dlgc" style="max-width:560px"><h2>Aseguramiento automático</h2>
 <div class="grid"><div><label for="aiProd">Producto</label><select id="aiProd"><option value="">Detectar automáticamente</option><option>Clavel</option><option>Limonium</option><option>Sinensis</option><option>Statice</option><option>Otro filler</option></select></div>
@@ -262,7 +262,6 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
  else if(d.vr){if(Date.now()-(window._vr||0)>3000){window._vr=Date.now();toast('Toca otra vez para quitar esta variedad');return}R.vs.splice(R.cur,1);R.cur=Math.max(0,R.cur-1);S=R.vs[R.cur];load();toast('Variedad quitada')}
  else if(d.o!=null){setR(JSON.parse(JSON.stringify(LS.get('hist',[])[d.o])));load();scrollTo(0,0);toast('Registro abierto')}
  else return;draft()});
-$('bInf').onclick=()=>{if(!CLOUD){toast('Disponible en el link de Vercel');return}syncNow();location.href='/informe.html?id='+R.id+'&v='+R.cur};
 $('bNew').onclick=()=>pickFmt(k=>{setR(newR(k));load();draft();scrollTo(0,0);toast('Nuevo aseguramiento '+FM.name)});
 $('fmtChip').onclick=()=>pickFmt(k=>{if(k==R.fmt)return;setR(newR(k));load();draft();scrollTo(0,0);toast('Formato '+FM.name)});
 const CLOUD=location.protocol.startsWith('http')&&!/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname);
@@ -409,7 +408,7 @@ const small=f=>new Promise(ok=>{const key=fkey(f);if(SM.has(key))return ok();con
   if((f.marks||[]).length>1){const nr=fs*0.75,nx=cx+r*0.72,ny=cy-r*0.72;x.fillStyle='#e5002b';x.beginPath();x.arc(nx,ny,nr,0,7);x.fill();x.lineWidth=lw;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font=`bold ${Math.round(fs*0.9)}px Arial`;x.textAlign='center';x.fillText(j+1,nx,ny+fs*0.32);x.textAlign='left'}});
  if(t){x.fillStyle='#b00020';x.fillRect(0,H0,W,band);x.fillStyle='#fff';x.font=`bold ${fs}px Arial`;lines.forEach((l,j)=>x.fillText(l,fs*0.7,H0+fs*1.15+j*fs*1.3))}
  SM.set(key,{u:c.toDataURL('image/jpeg',.72),w:W,h:c.height});ok()};im.onerror=()=>ok();im.src=f.src});
-$('bPdf').onclick=async()=>{const keep=S;try{toast('Generando PDF…');await Promise.all(R.vs.flatMap(v=>(v.fotos||[]).map(f=>small(f))));
+$('bPdf').onclick=async()=>{if(CLOUD){toast('Preparando informe…');await syncNow();location.href='/informe.html?id='+R.id;return}const keep=S;try{toast('Generando PDF…');await Promise.all(R.vs.flatMap(v=>(v.fotos||[]).map(f=>small(f))));
  if(!window.jspdf){toast('No cargó el generador de PDF');return}
  const doc=new jspdf.jsPDF({unit:'mm',format:'letter',compress:true}),W=doc.internal.pageSize.getWidth(),G=[31,107,69];
  setFmt(R.fmt);VS().forEach((v,i)=>{S=v;renderVerd();if(i)doc.addPage();pdfVar(doc,W,G)});

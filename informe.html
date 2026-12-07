@@ -53,6 +53,7 @@ ol{padding-left:20px;margin:6px 0}ol li{margin:5px 0}
 .firma .fm{min-width:260px}.firma .fm img{display:block;height:62px;max-width:240px;object-fit:contain;margin-bottom:-6px}.firma .fm span{display:block;border-top:1px solid var(--ink);padding-top:4px}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:end}.gchart{position:relative;display:flex;gap:18px;align-items:flex-end;justify-content:center;height:240px;padding:0 10px}.gcol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}.gcol i{display:block;width:100%;max-width:64px;border-radius:6px 6px 0 0}.gcol em{font-style:normal;font-weight:700;font-size:13px}.gcol span{font-size:12px;color:var(--mut)}.gbase{position:absolute;left:0;right:0;bottom:22px;border-top:2px solid var(--ink)}.grow figure{margin:0}.grow img{width:100%;border-radius:8px;display:block}.grow figcaption{font-size:11px;color:var(--mut)}
 .donuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.dn{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;break-inside:avoid}.dn svg{width:150px;height:150px;flex:none}.dn ul{list-style:none;margin:0;padding:0;font-size:12.5px;flex:1}.dn li{display:flex;align-items:center;gap:6px;margin:5px 0}.dn li i{width:12px;height:12px;border-radius:2px;flex:none}.dn li b{margin-left:auto;white-space:nowrap}
+.lc{width:100%;height:auto;display:block;margin:6px 0}
 .pb{break-before:page}
 @media(max-width:640px){.donuts{grid-template-columns:1fr}.grow{grid-template-columns:1fr}.page{padding:22px 16px}.hd{margin:-22px -16px 18px;padding:18px 16px}.meta,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.crow{grid-template-columns:1fr}h1{font-size:24px}}
 @media print{@page{size:letter;margin:12mm}body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;max-width:none;padding:0}.hd{margin:0 0 18px;padding:18px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card img{max-height:250px}}
@@ -70,20 +71,24 @@ const img=u=>u&&u.startsWith('http')?'/api/img?u='+encodeURIComponent(u):u;
 document.getElementById('pr').onclick=()=>window.print();
 (async()=>{try{
  const rec=await (await fetch('/api/registro?id='+encodeURIComponent(id),{cache:'no-store'})).json();
- let A={};try{const r=await fetch('/informes/'+id+'.json',{cache:'no-store'});if(r.ok)A=await r.json()}catch(e){}
+ let A0={};try{const r=await fetch('/informes/'+id+'.json',{cache:'no-store'});if(r.ok)A0=await r.json()}catch(e){}
  let SIG='';try{SIG=await new Promise(ok=>{const q=indexedDB.open('aseguramiento',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{try{const g=q.result.transaction('kv').objectStore('kv').get('sig');g.onsuccess=()=>ok(g.result===undefined?null:g.result);g.onerror=()=>ok(null)}catch(e){ok(null)}};q.onerror=()=>ok(null)})}catch(e){SIG=null}
  if(SIG==null){try{const t=await (await fetch('/',{cache:'no-store'})).text();SIG=(t.match(/SIG0='(data:image\/[^']+)'/)||[])[1]||''}catch(e){SIG=''}}
- const v=rec.vs[vi],f=v.f,IT=ITEMS[rec.fmt]||ITEMS.fillers,fl=rec.fmt!=='clavel';
+ async function buildVar(vi){let A;
+ const v=rec.vs[vi],f=v.f;A=((A0.v??0)==vi)?A0:{};const IT=ITEMS[rec.fmt]||ITEMS.fillers,fl=rec.fmt!=='clavel';
  const cnt={};let rev=0,units=0;for(const c of v.canas||[]){c.bol.forEach((b,bi)=>{units++;rev+=+((c.q||[])[bi])||0;for(const k in b)cnt[k]=(cnt[k]||0)+(+b[k]||0)})}
  const tot=Object.values(cnt).reduce((a,b)=>a+b,0),pct=rev?tot/rev*100:0,F=v.fotos||[];
  const defs=Object.entries(cnt).filter(([,n])=>n).map(([k,n])=>({k:+k,n:IT[k-1],v:n})).sort((a,b)=>b.v-a.v);
  const ph=i=>F[i]?img(F[i].src):'';
+ const C=['#c2185b','#a15c00','#1f6b45','#3f7fbf','#7b4fa3','#d08a2a','#4a9a7a','#8a8a8a'];const col=k=>C[defs.findIndex(d=>d.k==k)%C.length];
+ if(!A.evidencia){const g={};F.forEach((x,i)=>{if(x.causa){(g[x.causa]=g[x.causa]||[]).push(i)}});A={...A,evidencia:Object.entries(g).map(([k,fs])=>({n:IT[k-1],fotos:fs})).sort((a,b)=>b.fotos.length-a.fotos.length)}}
+ const generic=!A.comparaciones;const allF=F.map((_,i)=>i);
  const MK={};const lab=(A.etiquetas||{});
  const mark=i=>new Promise(ok=>{if(!F[i])return ok('');const im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),W=Math.round(im.width*k),H=Math.round(im.height*k),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);const lw=Math.max(3,W/160),ms=F[i].marks||[];
   ms.forEach((m,j)=>{const r=m.r*W,cx=m.x*W,cy=m.y*H;x.lineWidth=lw*2.6;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.lineWidth=lw*1.5;x.strokeStyle='#e5002b';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();if(ms.length>1){const fs=W/30,nr=fs*.75,nx=cx+r*.72,ny=cy-r*.72;x.fillStyle='#e5002b';x.beginPath();x.arc(nx,ny,nr,0,7);x.fill();x.lineWidth=lw;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font=`bold ${Math.round(fs*.9)}px Arial`;x.textAlign='center';x.fillText(j+1,nx,ny+fs*.32)}});
   (lab[i]||[]).forEach(l=>{const fs=Math.round(W/26);x.font=`bold ${fs}px Arial`;const tw=x.measureText(l.t).width+fs;const lx=Math.max(2,Math.min(W-tw-2,l.x*W-tw/2)),ly=l.y*H-fs*.8;x.fillStyle=/retras/i.test(l.t)?'#c2185b':'#1f6b45';x.fillRect(lx,ly,tw,fs*1.6);x.fillStyle='#fff';x.textAlign='center';x.fillText(l.t,lx+tw/2,ly+fs*1.15)});
   ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>ok(img(F[i].src));im.src=img(F[i].src)});
- const need=[...new Set([...(A.comparaciones||[]).map(c=>c.a),...(A.galeria||[]),...(A.otros||[]),...(A.crecimiento?[A.crecimiento.foto]:[])])];
+ const need=[...new Set([...(A.comparaciones||[]).map(c=>c.a),...(A.galeria||[]),...(A.otros||[]),...(A.crecimiento?[A.crecimiento.foto]:[]),...(generic?allF:[])])];
  document.getElementById('st').textContent='Señalando causas en las fotos…';
  await Promise.all(need.map(async i=>{MK[i]=await mark(i)}));
  const pm=i=>MK[i]||ph(i);
@@ -92,12 +97,26 @@ document.getElementById('pr').onclick=()=>window.print();
  const ev=A.evidencia||[],evMax=Math.max(1,...ev.map(e=>e.fotos.length));
  const dMax=Math.max(1,...defs.map(d=>d.v));
  const desu=(ev.find(e=>/desunif/i.test(e.n))||{fotos:[]}).fotos.length;
- const html=`<div class="page">
+ const units_l=[];(v.canas||[]).forEach((c,ci)=>c.bol.forEach((b,bi)=>units_l.push({l:fl?'B'+(bi+1):'C'+(ci+1)+'·B'+(bi+1),b})));
+ const curva=(()=>{if(!defs.length||units_l.length<2)return'';const W=700,H=250,pl=40,pr=12,pt=14,pb=34,n=units_l.length,mx=Math.max(1,...units_l.flatMap(u=>defs.map(d=>+u.b[d.k]||0)));const X=i=>pl+(W-pl-pr)*(n==1?.5:i/(n-1)),Y=y=>pt+(H-pt-pb)*(1-y/mx);
+  let g='';for(let t=0;t<=mx;t+=Math.max(1,Math.ceil(mx/5))){g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e5ebe6"/><text x="${pl-6}" y="${Y(t)+4}" font-size="11" text-anchor="end" fill="#5b6b61">${t}</text>`}
+  const step=Math.ceil(n/14);units_l.forEach((u,i)=>{if(i%step==0)g+=`<text x="${X(i)}" y="${H-12}" font-size="10.5" text-anchor="middle" fill="#5b6b61">${u.l}</text>`});
+  const ln=defs.map(d=>{const c=col(d.k),pts=units_l.map((u,i)=>`${X(i)},${Y(+u.b[d.k]||0)}`).join(' ');return`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/>`+units_l.map((u,i)=>`<circle cx="${X(i)}" cy="${Y(+u.b[d.k]||0)}" r="3.6" fill="${c}"/>`).join('')}).join('');
+  return`<h2>Curva de afectación por causa</h2><p class="sub">Defectos de cada causa en cada ${fl?'bandeja':'bolsa'} revisada: muestra en qué unidades se concentra cada problema.</p><svg viewBox="0 0 ${W} ${H}" class="lc">${g}${ln}</svg><div class="legend">${defs.map(d=>`<span><i style="background:${col(d.k)}"></i>${esc(d.n)}</span>`).join('')}</div>`})();
+ const pareto=(()=>{if(!defs.length)return'';const W=700,H=250,pl=40,pr=44,pt=14,pb=40,n=defs.length,mx=defs[0].v,bw=(W-pl-pr)/n;let acc=0,pts=[];let g='';
+  [0,25,50,75,100].forEach(p=>{const y=pt+(H-pt-pb)*(1-p/100);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#e5ebe6"/><text x="${W-pr+6}" y="${y+4}" font-size="11" fill="#5b6b61">${p}%</text>`});
+  defs.forEach((d,i)=>{const h=(H-pt-pb)*d.v/mx,x=pl+i*bw+bw*.18;g+=`<rect x="${x}" y="${H-pb-h}" width="${bw*.64}" height="${h}" rx="3" fill="${col(d.k)}"/><text x="${x+bw*.32}" y="${H-pb-h-5}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#14201a">${d.v}</text><text x="${x+bw*.32}" y="${H-pb+15}" font-size="10.5" text-anchor="middle" fill="#5b6b61">${esc(d.n.length>16?d.n.slice(0,15)+'…':d.n)}</text>`;acc+=d.v;pts.push([pl+i*bw+bw/2,pt+(H-pt-pb)*(1-acc/tot)])});
+  g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#14201a" stroke-width="2.4"/>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="#14201a" stroke-width="2"/>`).join('');
+  return`<h2>Curva acumulada de causas (Pareto)</h2><p class="sub">Barras: defectos por causa. Curva: porcentaje acumulado del total de defectos.</p><svg viewBox="0 0 ${W} ${H}" class="lc">${g}</svg>`})();
+ const top=defs[0];
+ if(!A.conclusion)A={...A,conclusion:`Se revisaron ${fmt(rev||units,0)} ${fl?'plántulas':'esquejes'} de ${prodName()} ${f.var} en ${units} ${fl?'bandejas':'bolsas'}: ${tot} defectos (${fmt(pct,2)} %).${top?` La causa principal es ${top.n.toLowerCase()} con ${top.v} casos (${fmt(top.v/tot*100,1)} % de los defectos).`:' No se registraron defectos.'}${v.dict&&!fl?' Dictamen: '+v.dict+'.':''}`};
+ function prodName(){return f.prod||(fl?'fillers':'clavel')}
+ return `<div class="page">
  <div class="hd"><small>FLORES UBATÉ S.A.S · MIPE · INFORME DE ASEGURAMIENTO DE MATERIAL VEGETAL</small><h1>${esc(A.titulo||('Aseguramiento '+prod+' '+f.var))}</h1><p>${esc(A.foco?('Enfoque: '+A.foco):'Resumen del aseguramiento')}</p></div>
  <div class="meta"><div><span>Producto</span><b>${esc(prod)}</b></div><div><span>Variedad</span><b>${esc(f.var)}</b></div><div><span>Fecha</span><b>${esc(f.fecha)}</b></div><div><span>Semana</span><b>${esc(f.semana)}</b></div>
  <div><span>Responsable</span><b>${esc(f.resp)}</b></div><div><span>${fl?'Plántulas recibidas':'Esquejes recibidos'}</span><b>${fmt(+f.esq||0,0)}</b></div><div><span>Muestra</span><b>${A.muestra?esc(A.muestra):(fl?esc(f.pct||5)+' % · '+units+' bandejas':units+' bolsas')}</b></div><div><span>Fotos de evidencia</span><b>${F.length}</b></div></div>
  ${A.conclusion?`<div class="concl">${esc(A.conclusion)}</div>`:''}
- <div class="kpis"><div><b>${fmt(rev,0)}</b><span>${fl?'Plántulas en conteo detallado':'Esquejes revisados'}</span></div><div><b>${tot}</b><span>Defectos registrados</span></div><div><b>${fmt(pct,2)} %</b><span>Defectuosos</span></div>${A.muestra?`<div><b>+10</b><span>Bandejas revisadas con la misma desuniformidad</span></div>`:`<div><b>${desu||'–'}</b><span>Fotos que muestran desuniformidad</span></div>`}</div>
+ <div class="kpis"><div><b>${fmt(rev,0)}</b><span>${fl?'Plántulas en conteo detallado':'Esquejes revisados'}</span></div><div><b>${tot}</b><span>Defectos registrados</span></div><div><b>${fmt(pct,2)} %</b><span>Defectuosos</span></div>${A.muestra?`<div><b>+10</b><span>Bandejas revisadas con la misma desuniformidad</span></div>`:desu?`<div><b>${desu}</b><span>Fotos que muestran desuniformidad</span></div>`:`<div><b style="font-size:17px">${top?esc(top.n):'–'}</b><span>Causa principal</span></div>`}</div>
  ${A.indicadores?`<h2>Planta vigorosa frente a planta retrasada</h2><p class="sub">Comparación de las plántulas de una misma bandeja.</p>
  <div class="chart">${A.indicadores.map(x=>{const m=Math.max(x.v,x.r)*1.15;return`<div class="crow"><div class="lb">${esc(x.n)}</div><div class="bars"><div class="bx"><i style="width:${x.v/m*100}%;background:var(--leaf)"></i><em>${fmt(x.v,x.v%1?1:0)} ${esc(x.u)}</em></div><div class="bx"><i style="width:${x.r/m*100}%;background:var(--pink)"></i><em>${fmt(x.r,x.r%1?1:0)} ${esc(x.u)}</em></div></div></div>`}).join('')}
  <div class="legend"><span><i style="background:var(--leaf)"></i>Planta vigorosa</span><span><i style="background:var(--pink)"></i>Planta retrasada</span></div><p class="note">${esc(A.nota_indicadores||'')}</p></div>`:''}
@@ -106,10 +125,11 @@ document.getElementById('pr').onclick=()=>window.print();
  </div>
  ${A.comparaciones?`<div class="page"><h2 style="margin-top:0">Comparación fotográfica</h2><p class="sub">Plántulas de la misma bandeja puestas lado a lado. Los círculos rojos señalan la causa registrada en campo.</p><div class="cmp">${A.comparaciones.map(c=>`<div class="card"><img src="${pm(c.a)}" alt=""><div><span class="tag">Foto ${c.a+1}</span><b>${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div></div>`).join('')}</div>
  ${A.galeria?`<h2>Desuniformidad en bandeja</h2><p class="sub">${A.muestra?esc(A.muestra)+' revisadas con el mismo patrón: ':''}alturas y vigor distintos dentro de la misma canastilla.</p><div class="gal">${A.galeria.map(i=>`<figure><img src="${pm(i)}" alt=""><figcaption>Foto ${i+1}${cap(i)?' · '+esc(cap(i)):''}</figcaption></figure>`).join('')}</div>`:''}</div>`:''}
+ ${generic&&F.length?`<div class="page"><h2 style="margin-top:0">Evidencia fotográfica</h2><p class="sub">Los círculos rojos señalan la causa registrada en campo.</p><div class="gal">${allF.map(i=>`<figure><img src="${pm(i)}" alt=""><figcaption>Foto ${i+1}${cap(i)?' · '+esc(cap(i)):''}</figcaption></figure>`).join('')}</div></div>`:''}
  <div class="page">
  ${ev.length?`<h2 style="margin-top:0">Hallazgos documentados en las fotos</h2><p class="sub">Número de fotos que muestran cada hallazgo (una foto puede mostrar más de uno).</p>
  <div class="chart">${ev.map(e=>`<div class="crow"><div class="lb">${esc(e.n)}</div><div class="bx"><i style="width:${e.fotos.length/evMax*85}%;background:${/desunif/i.test(e.n)?'var(--pink)':'var(--leaf)'}"></i><em>${e.fotos.length} foto${e.fotos.length==1?"":"s"}</em></div></div>`).join('')}</div>`:''}
- ${(()=>{const C=['#c2185b','#a15c00','#1f6b45','#3f7fbf','#7b4fa3','#d08a2a','#4a9a7a','#8a8a8a'];const tt=defs.reduce((a,d)=>a+d.v,0);if(!tt)return'';
+ ${(()=>{const tt=defs.reduce((a,d)=>a+d.v,0);if(!tt)return'';
   const arc=(a0,a1,R,r)=>{const p=(a,rr)=>[100+rr*Math.sin(a),100-rr*Math.cos(a)];const L=a1-a0>Math.PI?1:0;const[x1,y1]=p(a0,R),[x2,y2]=p(a1,R),[x3,y3]=p(a1,r),[x4,y4]=p(a0,r);return`M${x1} ${y1}A${R} ${R} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${L} 0 ${x4} ${y4}Z`};
   let a=0;const seg=defs.map((d,j)=>{const b=a+d.v/tt*2*Math.PI*(defs.length==1?0.9999:1);const o=`<path d="${arc(a,b,92,56)}" fill="${C[j%C.length]}" stroke="#fff" stroke-width="2"/>`;a=b;return o}).join('');
   const g=Math.min(1,pct/100),gen=`<path d="${arc(0,2*Math.PI*0.9999,92,56)}" fill="#e4f2e9"/>${g>0?`<path d="${arc(0,2*Math.PI*g,92,56)}" fill="#c2185b"/>`:''}`;
@@ -118,14 +138,18 @@ document.getElementById('pr').onclick=()=>window.print();
   <ul>${defs.map((d,j)=>`<li><i style="background:${C[j%C.length]}"></i>${d.k}. ${esc(d.n)}<b>${d.v} · ${fmt(d.v/tt*100,1)} %</b></li>`).join('')}</ul></div>
   <div class="dn"><svg viewBox="0 0 200 200">${gen}<text x="100" y="100" text-anchor="middle" font-size="26" font-weight="800" fill="#14201a">${fmt(pct,2)} %</text><text x="100" y="120" text-anchor="middle" font-size="11" fill="#5b6b61">defectuosos</text></svg>
   <ul><li><i style="background:#c2185b"></i>Defectuosas<b>${tot}</b></li><li><i style="background:#e4f2e9;border:1px solid #ccc"></i>Sanas<b>${Math.max(0,rev-tot)}</b></li><li><i style="background:#fff;border:1px solid #ccc"></i>${fl?'Plántulas':'Esquejes'} revisadas<b>${fmt(rev,0)}</b></li></ul></div></div>`})()}
+ ${pareto}
+ ${curva}
  <h2>Defectos registrados en la revisión</h2><p class="sub">Conteo detallado: ${fmt(rev,0)} ${fl?'plántulas':'esquejes'} en ${units} ${fl?'bandejas':'bolsas'}${A.muestra?'. La desuniformidad se verificó en '+esc(A.muestra.toLowerCase())+'.':'.'}</p>
- <div class="chart">${defs.map(d=>`<div class="crow"><div class="lb">${d.k}. ${esc(d.n)}</div><div class="bx"><i style="width:${d.v/dMax*85}%;background:var(--ochre)"></i><em>${d.v} · ${fmt(rev?d.v/rev*100:0,1)} %</em></div></div>`).join('')||'<p>Sin defectos registrados.</p>'}</div>
+ <div class="chart">${defs.map(d=>`<div class="crow"><div class="lb">${d.k}. ${esc(d.n)}</div><div class="bx"><i style="width:${d.v/dMax*85}%;background:${col(d.k)}"></i><em>${d.v} · ${fmt(rev?d.v/rev*100:0,1)} %</em></div></div>`).join('')||'<p>Sin defectos registrados.</p>'}</div>
  <table><thead><tr><th>Ítem</th><th style="text-align:right">Defectos</th><th style="text-align:right">% sobre revisadas</th></tr></thead><tbody>${defs.map(d=>`<tr><td>${d.k}. ${esc(d.n)}</td><td class="n">${d.v}</td><td class="n">${fmt(rev?d.v/rev*100:0,2)} %</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${tot}</b></td><td class="n"><b>${fmt(pct,2)} %</b></td></tr></tbody></table>
  ${A.otros?`<h2>Otros hallazgos</h2><div class="gal">${A.otros.map(i=>`<figure><img src="${pm(i)}" alt=""><figcaption>Foto ${i+1}${cap(i)?' · '+esc(cap(i)):''}</figcaption></figure>`).join('')}</div>`:''}
  ${A.recomendaciones?`<h2>Recomendaciones</h2><ol>${A.recomendaciones.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:''}
  <div class="firma"><div class="fm">${SIG?`<img src="${SIG}" alt="Firma">`:''}<span>Firma responsable revisión: ${esc(f.firma||f.resp)}</span></div><span>Generado ${new Date().toLocaleDateString('es-CO')}</span></div>
- </div>`;
- document.getElementById('out').innerHTML=html;document.title=(A.titulo||'Informe')+' · '+f.fecha;
+ </div>`;}
+ const sel=q.has('v')?[vi]:rec.vs.map((x,i)=>[x,i]).filter(([x])=>x.f.var||x.f.esq||(x.fotos||[]).length).map(([,i])=>i);
+ let out='';for(const i of sel){document.getElementById('st').textContent=`Preparando ${rec.vs[i].f.var||'variedad'}…`;out+=await buildVar(i)}
+ document.getElementById('out').innerHTML=out;const f0=rec.vs[sel[0]].f;document.title=(A0.titulo||('Informe '+(f0.prod||'')+' '+(sel.length>1?sel.length+' variedades':f0.var)))+' · '+f0.fecha;
  document.getElementById('st').textContent='Informe listo · para PDF toca el botón y elige "Guardar como PDF"';
 }catch(e){document.getElementById('st').textContent='No se pudo cargar el informe'}})();
 }
