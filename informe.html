@@ -51,8 +51,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 ol{padding-left:20px;margin:6px 0}ol li{margin:5px 0}
 .firma{margin-top:40px;display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5px}
 .firma div{border-top:1px solid var(--ink);padding-top:4px;min-width:260px}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:end}.gchart{position:relative;display:flex;gap:18px;align-items:flex-end;justify-content:center;height:240px;padding:0 10px}.gcol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}.gcol i{display:block;width:100%;max-width:64px;border-radius:6px 6px 0 0}.gcol em{font-style:normal;font-weight:700;font-size:13px}.gcol span{font-size:12px;color:var(--mut)}.gbase{position:absolute;left:0;right:0;bottom:22px;border-top:2px solid var(--ink)}.grow figure{margin:0}.grow img{width:100%;border-radius:8px;display:block}.grow figcaption{font-size:11px;color:var(--mut)}
 .pb{break-before:page}
-@media(max-width:640px){.page{padding:22px 16px}.hd{margin:-22px -16px 18px;padding:18px 16px}.meta,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.crow{grid-template-columns:1fr}h1{font-size:24px}}
+@media(max-width:640px){.grow{grid-template-columns:1fr}.page{padding:22px 16px}.hd{margin:-22px -16px 18px;padding:18px 16px}.meta,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.crow{grid-template-columns:1fr}h1{font-size:24px}}
 @media print{@page{size:letter;margin:12mm}body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;max-width:none;padding:0}.hd{margin:0 0 18px;padding:18px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card img{height:200px}}
 </style></head><body>
 <div class="bar"><span id="st">Cargando informe…</span><button id="pr">Descargar PDF</button></div>
@@ -74,6 +75,16 @@ document.getElementById('pr').onclick=()=>window.print();
  const tot=Object.values(cnt).reduce((a,b)=>a+b,0),pct=rev?tot/rev*100:0,F=v.fotos||[];
  const defs=Object.entries(cnt).filter(([,n])=>n).map(([k,n])=>({k:+k,n:IT[k-1],v:n})).sort((a,b)=>b.v-a.v);
  const ph=i=>F[i]?img(F[i].src):'';
+ const MK={};const lab=(A.etiquetas||{});
+ const mark=i=>new Promise(ok=>{if(!F[i])return ok('');const im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),W=Math.round(im.width*k),H=Math.round(im.height*k),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);const lw=Math.max(3,W/160),ms=F[i].marks||[];
+  ms.forEach((m,j)=>{const r=m.r*W,cx=m.x*W,cy=m.y*H;x.lineWidth=lw*2.6;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.lineWidth=lw*1.5;x.strokeStyle='#e5002b';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();if(ms.length>1){const fs=W/30,nr=fs*.75,nx=cx+r*.72,ny=cy-r*.72;x.fillStyle='#e5002b';x.beginPath();x.arc(nx,ny,nr,0,7);x.fill();x.lineWidth=lw;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font=`bold ${Math.round(fs*.9)}px Arial`;x.textAlign='center';x.fillText(j+1,nx,ny+fs*.32)}});
+  (lab[i]||[]).forEach(l=>{const fs=Math.round(W/26);x.font=`bold ${fs}px Arial`;const tw=x.measureText(l.t).width+fs;const lx=Math.max(2,Math.min(W-tw-2,l.x*W-tw/2)),ly=l.y*H-fs*.8;x.fillStyle=/retras/i.test(l.t)?'#c2185b':'#1f6b45';x.fillRect(lx,ly,tw,fs*1.6);x.fillStyle='#fff';x.textAlign='center';x.fillText(l.t,lx+tw/2,ly+fs*1.15)});
+  ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>ok(img(F[i].src));im.src=img(F[i].src)});
+ const need=[...new Set([...(A.comparaciones||[]).map(c=>c.a),...(A.galeria||[]),...(A.otros||[]),...(A.crecimiento?[A.crecimiento.foto]:[])])];
+ document.getElementById('st').textContent='Señalando causas en las fotos…';
+ await Promise.all(need.map(async i=>{MK[i]=await mark(i)}));
+ const pm=i=>MK[i]||ph(i);
+ const cap=i=>{const t=[];if(F[i]&&F[i].causa)t.push(IT[F[i].causa-1]);if(F[i]&&F[i].nota)t.push(F[i].nota.trim());return t.join(' · ')};
  const prod=f.prod||(fl?'Fillers':'Clavel');
  const ev=A.evidencia||[],evMax=Math.max(1,...ev.map(e=>e.fotos.length));
  const dMax=Math.max(1,...defs.map(d=>d.v));
@@ -87,16 +98,18 @@ document.getElementById('pr').onclick=()=>window.print();
  ${A.indicadores?`<h2>Planta vigorosa frente a planta retrasada</h2><p class="sub">Comparación de las plántulas de una misma bandeja.</p>
  <div class="chart">${A.indicadores.map(x=>{const m=Math.max(x.v,x.r)*1.15;return`<div class="crow"><div class="lb">${esc(x.n)}</div><div class="bars"><div class="bx"><i style="width:${x.v/m*100}%;background:var(--leaf)"></i><em>${fmt(x.v,x.v%1?1:0)} ${esc(x.u)}</em></div><div class="bx"><i style="width:${x.r/m*100}%;background:var(--pink)"></i><em>${fmt(x.r,x.r%1?1:0)} ${esc(x.u)}</em></div></div></div>`}).join('')}
  <div class="legend"><span><i style="background:var(--leaf)"></i>Planta vigorosa</span><span><i style="background:var(--pink)"></i>Planta retrasada</span></div><p class="note">${esc(A.nota_indicadores||'')}</p></div>`:''}
+ ${A.crecimiento?(()=>{const G=A.crecimiento,mx=Math.max(...G.plantas.map(p=>p.v))*1.12,hmax=190;return`<h2>${esc(G.titulo)}</h2><p class="sub">Altura del follaje en ${esc(G.u)}.</p>
+ <div class="grow"><div class="gchart">${G.plantas.map(p=>`<div class="gcol"><em>${fmt(p.v,2)}×</em><i style="height:${p.v/mx*hmax}px;background:${p.v<Math.max(...G.plantas.map(q=>q.v))*0.8?'var(--pink)':'var(--leaf)'}"></i><span>${esc(p.n)}</span></div>`).join('')}<div class="gbase"></div></div><figure><img src="${pm(G.foto)}" alt=""><figcaption>Foto ${G.foto+1} · plantas A, B y C de la misma bandeja</figcaption></figure></div><p class="note">${esc(G.nota)}</p>`})():''}
  </div>
- ${A.comparaciones?`<div class="page"><h2 style="margin-top:0">Comparación fotográfica</h2><p class="sub">Plántulas de la misma bandeja puestas lado a lado.</p><div class="cmp">${A.comparaciones.map(c=>`<div class="card"><img src="${ph(c.a)}" alt=""><div><span class="tag">Foto ${c.a+1}</span><b>${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div></div>`).join('')}</div>
- ${A.galeria?`<h2>Desuniformidad en bandeja</h2><p class="sub">${A.muestra?esc(A.muestra)+' revisadas con el mismo patrón: ':''}alturas y vigor distintos dentro de la misma canastilla.</p><div class="gal">${A.galeria.map(i=>`<figure><img src="${ph(i)}" alt=""><figcaption>Foto ${i+1}${F[i]&&F[i].nota?' · '+esc(F[i].nota):''}</figcaption></figure>`).join('')}</div>`:''}</div>`:''}
+ ${A.comparaciones?`<div class="page"><h2 style="margin-top:0">Comparación fotográfica</h2><p class="sub">Plántulas de la misma bandeja puestas lado a lado. Los círculos rojos señalan la causa registrada en campo.</p><div class="cmp">${A.comparaciones.map(c=>`<div class="card"><img src="${pm(c.a)}" alt=""><div><span class="tag">Foto ${c.a+1}</span><b>${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div></div>`).join('')}</div>
+ ${A.galeria?`<h2>Desuniformidad en bandeja</h2><p class="sub">${A.muestra?esc(A.muestra)+' revisadas con el mismo patrón: ':''}alturas y vigor distintos dentro de la misma canastilla.</p><div class="gal">${A.galeria.map(i=>`<figure><img src="${pm(i)}" alt=""><figcaption>Foto ${i+1}${cap(i)?' · '+esc(cap(i)):''}</figcaption></figure>`).join('')}</div>`:''}</div>`:''}
  <div class="page">
  ${ev.length?`<h2 style="margin-top:0">Hallazgos documentados en las fotos</h2><p class="sub">Número de fotos que muestran cada hallazgo (una foto puede mostrar más de uno).</p>
  <div class="chart">${ev.map(e=>`<div class="crow"><div class="lb">${esc(e.n)}</div><div class="bx"><i style="width:${e.fotos.length/evMax*85}%;background:${/desunif/i.test(e.n)?'var(--pink)':'var(--leaf)'}"></i><em>${e.fotos.length} foto${e.fotos.length==1?"":"s"}</em></div></div>`).join('')}</div>`:''}
  <h2>Defectos registrados en la revisión</h2><p class="sub">Conteo detallado: ${fmt(rev,0)} ${fl?'plántulas':'esquejes'} en ${units} ${fl?'bandejas':'bolsas'}${A.muestra?'. La desuniformidad se verificó en '+esc(A.muestra.toLowerCase())+'.':'.'}</p>
  <div class="chart">${defs.map(d=>`<div class="crow"><div class="lb">${d.k}. ${esc(d.n)}</div><div class="bx"><i style="width:${d.v/dMax*85}%;background:var(--ochre)"></i><em>${d.v} · ${fmt(rev?d.v/rev*100:0,1)} %</em></div></div>`).join('')||'<p>Sin defectos registrados.</p>'}</div>
  <table><thead><tr><th>Ítem</th><th style="text-align:right">Defectos</th><th style="text-align:right">% sobre revisadas</th></tr></thead><tbody>${defs.map(d=>`<tr><td>${d.k}. ${esc(d.n)}</td><td class="n">${d.v}</td><td class="n">${fmt(rev?d.v/rev*100:0,2)} %</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${tot}</b></td><td class="n"><b>${fmt(pct,2)} %</b></td></tr></tbody></table>
- ${A.otros?`<h2>Otros hallazgos</h2><div class="gal">${A.otros.map(i=>`<figure><img src="${ph(i)}" alt=""><figcaption>Foto ${i+1}${F[i]&&F[i].causa?' · '+esc(IT[F[i].causa-1]):''}</figcaption></figure>`).join('')}</div>`:''}
+ ${A.otros?`<h2>Otros hallazgos</h2><div class="gal">${A.otros.map(i=>`<figure><img src="${pm(i)}" alt=""><figcaption>Foto ${i+1}${cap(i)?' · '+esc(cap(i)):''}</figcaption></figure>`).join('')}</div>`:''}
  ${A.recomendaciones?`<h2>Recomendaciones</h2><ol>${A.recomendaciones.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:''}
  <div class="firma"><div>Firma responsable revisión: ${esc(f.firma||f.resp)}</div><span>Generado ${new Date().toLocaleDateString('es-CO')}</span></div>
  </div>`;

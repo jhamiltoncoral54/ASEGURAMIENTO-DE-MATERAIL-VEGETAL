@@ -33,8 +33,8 @@
     },
     {
       "n": "Altura del follaje respecto al cepellón",
-      "v": 3.5,
-      "r": 2,
+      "v": 1.85,
+      "r": 1.15,
       "u": "veces"
     },
     {
@@ -44,7 +44,7 @@
       "u": "%"
     }
   ],
-  "nota_indicadores": "Estimación visual a partir de las fotos 1, 3 y 32, usando el cepellón (de tamaño fijo) como referencia. No son medidas de campo.",
+  "nota_indicadores": "Hojas y raíz: estimación visual en las fotos 1 y 3; altura: medida en la foto 32 con el cepellón como regla. No reemplazan una medición en campo.",
   "evidencia": [
     {
       "n": "Desuniformidad de crecimiento",
@@ -120,5 +120,68 @@
     "Revisar nutrición y drenaje de las bandejas con amarillamiento; retirar el material con botrytis y reforzar ventilación según el programa MIPE.",
     "Manipular con más cuidado en cargue y descargue para bajar el daño mecánico."
   ],
-  "muestra": "Más de 10 bandejas"
+  "muestra": "Más de 10 bandejas",
+  "etiquetas": {
+    "2": [
+      {
+        "x": 0.3,
+        "y": 0.1,
+        "t": "Vigorosa"
+      },
+      {
+        "x": 0.8,
+        "y": 0.1,
+        "t": "Retrasada"
+      }
+    ],
+    "0": [
+      {
+        "x": 0.27,
+        "y": 0.12,
+        "t": "Vigorosa"
+      },
+      {
+        "x": 0.72,
+        "y": 0.12,
+        "t": "Retrasada"
+      }
+    ],
+    "31": [
+      {
+        "x": 0.31,
+        "y": 0.78,
+        "t": "A"
+      },
+      {
+        "x": 0.465,
+        "y": 0.78,
+        "t": "B"
+      },
+      {
+        "x": 0.61,
+        "y": 0.78,
+        "t": "C"
+      }
+    ]
+  },
+  "crecimiento": {
+    "foto": 31,
+    "titulo": "Crecimiento desuniforme: altura del follaje en una misma bandeja",
+    "plantas": [
+      {
+        "n": "Planta A",
+        "v": 1.15
+      },
+      {
+        "n": "Planta B",
+        "v": 1.85
+      },
+      {
+        "n": "Planta C",
+        "v": 1.85
+      }
+    ],
+    "u": "veces la altura del cepellón",
+    "nota": "Medido sobre la foto 32: altura del follaje por encima del cepellón, dividida por la altura del cepellón (todas las plántulas tienen el mismo tamaño de celda, así que el cepellón sirve de regla). La planta A alcanza solo el 62 % de la altura de B y C."
+  }
 }
