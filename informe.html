@@ -36,7 +36,7 @@ h2{font:800 19px/1.2 Archivo,Arial;margin:26px 0 4px;color:var(--leaf)}
 .note{font-size:11.5px;color:var(--mut);margin-top:6px}
 .cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .card{border:1px solid var(--line);border-radius:10px;overflow:hidden;break-inside:avoid}
-.card img{display:block;width:100%;height:230px;object-fit:cover;background:#eee}
+.card img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;background:#f2f4f2}
 .card div{padding:10px 12px}
 .card b{display:block;font-size:13.5px;margin-bottom:3px}
 .card p{margin:0;font-size:12.5px;color:#334}
@@ -54,7 +54,7 @@ ol{padding-left:20px;margin:6px 0}ol li{margin:5px 0}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:end}.gchart{position:relative;display:flex;gap:18px;align-items:flex-end;justify-content:center;height:240px;padding:0 10px}.gcol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}.gcol i{display:block;width:100%;max-width:64px;border-radius:6px 6px 0 0}.gcol em{font-style:normal;font-weight:700;font-size:13px}.gcol span{font-size:12px;color:var(--mut)}.gbase{position:absolute;left:0;right:0;bottom:22px;border-top:2px solid var(--ink)}.grow figure{margin:0}.grow img{width:100%;border-radius:8px;display:block}.grow figcaption{font-size:11px;color:var(--mut)}
 .pb{break-before:page}
 @media(max-width:640px){.grow{grid-template-columns:1fr}.page{padding:22px 16px}.hd{margin:-22px -16px 18px;padding:18px 16px}.meta,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.crow{grid-template-columns:1fr}h1{font-size:24px}}
-@media print{@page{size:letter;margin:12mm}body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;max-width:none;padding:0}.hd{margin:0 0 18px;padding:18px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card img{height:200px}}
+@media print{@page{size:letter;margin:12mm}body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;max-width:none;padding:0}.hd{margin:0 0 18px;padding:18px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card img{max-height:250px}}
 </style></head><body>
 <div class="bar"><span id="st">Cargando informe…</span><button id="pr">Descargar PDF</button></div>
 <main id="out"></main>
