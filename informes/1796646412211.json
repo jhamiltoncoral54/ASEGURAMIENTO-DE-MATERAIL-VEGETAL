@@ -1,33 +1,124 @@
 {
   "foco": "Desuniformidad de plántulas",
   "titulo": "Desuniformidad de plántulas en Statice Danubio",
-  "conclusion": "El lote de Statice Danubio llega con crecimiento desigual entre plántulas de la misma bandeja: conviven plantas vigorosas, con cepellón cubierto de raíz blanca y follaje amplio, con plantas retrasadas de pocas hojas angostas y raíz escasa. La desuniformidad aparece en las tres bandejas revisadas y en las panorámicas de canastilla, y se acompaña de amarillamiento (5,1 %), daño mecánico (2,8 %) y botrytis puntual (1,4 %).",
+  "conclusion": "Se revisaron más de 10 bandejas del lote de Statice Danubio y en todas se encontró la misma desuniformidad: dentro de una misma bandeja conviven plantas vigorosas, con cepellón cubierto de raíz blanca y follaje amplio, y plantas retrasadas de pocas hojas angostas y raíz escasa. En el conteo detallado de 3 bandejas (216 plántulas) también se registró amarillamiento (5,1 %), daño mecánico (2,8 %) y botrytis puntual (1,4 %).",
   "comparaciones": [
-    {"a": 2, "titulo": "Raíz y follaje: misma bandeja, mismo cepellón", "texto": "Izquierda: cepellón cubierto de raíces blancas activas y follaje amplio. Derecha: sustrato sin colonizar, raíz escasa y hojas angostas."},
-    {"a": 0, "titulo": "Planta vigorosa frente a planta con poco crecimiento", "texto": "La planta retrasada tiene cerca de la mitad de las hojas y un follaje mucho más corto que la vigorosa."},
-    {"a": 31, "titulo": "Tres plántulas de la misma bandeja", "texto": "Tres tamaños distintos lado a lado: la diferencia se ve en altura, número de hojas y vigor."},
-    {"a": 13, "titulo": "Crecimiento no uniforme", "texto": "Dos plantas tomadas al azar muestran diferente altura y desarrollo foliar."}
+    {
+      "a": 2,
+      "titulo": "Raíz y follaje: misma bandeja, mismo cepellón",
+      "texto": "Izquierda: cepellón cubierto de raíces blancas activas y follaje amplio. Derecha: sustrato sin colonizar, raíz escasa y hojas angostas."
+    },
+    {
+      "a": 0,
+      "titulo": "Planta vigorosa frente a planta con poco crecimiento",
+      "texto": "La planta retrasada tiene cerca de la mitad de las hojas y un follaje mucho más corto que la vigorosa."
+    },
+    {
+      "a": 31,
+      "titulo": "Tres plántulas de la misma bandeja",
+      "texto": "Tres tamaños distintos lado a lado: la diferencia se ve en altura, número de hojas y vigor."
+    },
+    {
+      "a": 13,
+      "titulo": "Crecimiento no uniforme",
+      "texto": "Dos plantas tomadas al azar muestran diferente altura y desarrollo foliar."
+    }
   ],
   "indicadores": [
-    {"n": "Hojas por planta", "v": 9, "r": 5, "u": "hojas"},
-    {"n": "Altura del follaje respecto al cepellón", "v": 3.5, "r": 2, "u": "veces"},
-    {"n": "Cepellón cubierto de raíz blanca", "v": 85, "r": 15, "u": "%"}
+    {
+      "n": "Hojas por planta",
+      "v": 9,
+      "r": 5,
+      "u": "hojas"
+    },
+    {
+      "n": "Altura del follaje respecto al cepellón",
+      "v": 3.5,
+      "r": 2,
+      "u": "veces"
+    },
+    {
+      "n": "Cepellón cubierto de raíz blanca",
+      "v": 85,
+      "r": 15,
+      "u": "%"
+    }
   ],
   "nota_indicadores": "Estimación visual a partir de las fotos 1, 3 y 32, usando el cepellón (de tamaño fijo) como referencia. No son medidas de campo.",
   "evidencia": [
-    {"n": "Desuniformidad de crecimiento", "fotos": [0, 1, 3, 11, 12, 13, 14, 20, 30, 31]},
-    {"n": "Amarillamiento", "fotos": [8, 9, 10, 15, 16, 18, 25, 27, 29]},
-    {"n": "Poca formación radicular", "fotos": [2, 7, 14]},
-    {"n": "Daño mecánico", "fotos": [5, 19]},
-    {"n": "Botrytis", "fotos": [17]}
+    {
+      "n": "Desuniformidad de crecimiento",
+      "fotos": [
+        0,
+        1,
+        3,
+        11,
+        12,
+        13,
+        14,
+        20,
+        30,
+        31
+      ]
+    },
+    {
+      "n": "Amarillamiento",
+      "fotos": [
+        8,
+        9,
+        10,
+        15,
+        16,
+        18,
+        25,
+        27,
+        29
+      ]
+    },
+    {
+      "n": "Poca formación radicular",
+      "fotos": [
+        2,
+        7,
+        14
+      ]
+    },
+    {
+      "n": "Daño mecánico",
+      "fotos": [
+        5,
+        19
+      ]
+    },
+    {
+      "n": "Botrytis",
+      "fotos": [
+        17
+      ]
+    }
   ],
-  "galeria": [1, 11, 12, 20, 21, 34, 3, 14],
-  "otros": [8, 15, 17, 19],
+  "galeria": [
+    1,
+    11,
+    12,
+    20,
+    21,
+    34,
+    3,
+    14
+  ],
+  "otros": [
+    8,
+    15,
+    17,
+    19
+  ],
   "recomendaciones": [
     "Clasificar las plántulas por tamaño antes de la siembra y sembrar por separado las retrasadas, para no perder uniformidad en cama.",
-    "Reportar el lote al proveedor o a propagación con estas fotos: la diferencia de enraizamiento dentro de una misma bandeja indica desuniformidad de origen.",
+    "Reportar el lote al proveedor o a propagación con estas fotos: la misma diferencia de enraizamiento se repite en más de 10 bandejas, lo que indica desuniformidad de origen.",
     "Contar en las próximas revisiones las plántulas desuniformes por bandeja (ítem 18 Desuniformidad, ya disponible en la app) para medir el porcentaje real.",
     "Revisar nutrición y drenaje de las bandejas con amarillamiento; retirar el material con botrytis y reforzar ventilación según el programa MIPE.",
     "Manipular con más cuidado en cargue y descargue para bajar el daño mecánico."
-  ]
+  ],
+  "muestra": "Más de 10 bandejas"
 }
