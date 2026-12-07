@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informe de aseguramiento</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--leaf:#1f6b45;--leafbg:#e4f2e9;--pink:#c2185b;--pinkbg:#fde7ef;--ochre:#a15c00;--ink:#14201a;--mut:#5b6b61;--line:#dfe7e0}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2ee;color:var(--ink);font:14px/1.5 Inter,Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px}
+.bar button{min-height:42px;padding:0 16px;border-radius:10px;border:0;background:var(--pink);color:#fff;font:600 15px Inter}
+.page{background:#fff;max-width:816px;margin:16px auto;padding:36px 40px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.hd{background:var(--leaf);color:#fff;margin:-36px -40px 24px;padding:22px 40px 26px}
+.hd small{opacity:.85;font-size:11.5px;letter-spacing:.02em}
+h1{font:800 30px/1.1 Archivo,Arial;margin:8px 0 6px}
+.hd p{margin:0;opacity:.9}
+h2{font:800 19px/1.2 Archivo,Arial;margin:26px 0 4px;color:var(--leaf)}
+.sub{color:var(--mut);margin:0 0 12px;font-size:13px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;font-size:12.5px;margin-bottom:18px}
+.meta b{display:block;font-size:14px}
+.meta span{color:var(--mut)}
+.concl{background:var(--pinkbg);border-left:5px solid var(--pink);padding:14px 16px;border-radius:6px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpis div{background:var(--leafbg);border-radius:10px;padding:10px 12px}
+.kpis b{display:block;font:800 26px Archivo,Arial;color:var(--leaf)}
+.kpis span{font-size:12px;color:var(--mut)}
+.chart{margin:8px 0 4px}
+.crow{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 12px;align-items:center;margin:10px 0}
+.crow .lb{font-weight:600;font-size:13px}
+.bars{display:grid;gap:4px}
+.bx{display:flex;align-items:center;gap:8px;font-size:12px}
+.bx i{display:block;height:16px;border-radius:3px}
+.bx em{font-style:normal;color:var(--mut);min-width:70px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.note{font-size:11.5px;color:var(--mut);margin-top:6px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;overflow:hidden;break-inside:avoid}
+.card img{display:block;width:100%;height:230px;object-fit:cover;background:#eee}
+.card div{padding:10px 12px}
+.card b{display:block;font-size:13.5px;margin-bottom:3px}
+.card p{margin:0;font-size:12.5px;color:#334}
+.tag{display:inline-block;font-size:11px;background:var(--leafbg);color:var(--leaf);border-radius:10px;padding:1px 8px;margin-bottom:4px}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gal figure{margin:0;break-inside:avoid}
+.gal img{width:100%;height:150px;object-fit:cover;border-radius:6px;display:block;background:#eee}
+.gal figcaption{font-size:11px;color:var(--mut);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+ol{padding-left:20px;margin:6px 0}ol li{margin:5px 0}
+.firma{margin-top:40px;display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5px}
+.firma div{border-top:1px solid var(--ink);padding-top:4px;min-width:260px}
+.pb{break-before:page}
+@media(max-width:640px){.page{padding:22px 16px}.hd{margin:-22px -16px 18px;padding:18px 16px}.meta,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.crow{grid-template-columns:1fr}h1{font-size:24px}}
+@media print{@page{size:letter;margin:12mm}body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;max-width:none;padding:0}.hd{margin:0 0 18px;padding:18px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card img{height:200px}}
+</style></head><body>
+<div class="bar"><span id="st">Cargando informe…</span><button id="pr">Descargar PDF</button></div>
+<main id="out"></main>
+<script>
+{
+const ITEMS={clavel:["Número de canastilla","Identificación de variedad","Ubicación de canastillas","Almacenamiento sin raíz máx 12 sem","Almacenamiento con raíz máx 4 sem","Número de bolsas por canastilla","Plástico troquelado","Etiquetas de identificación","Número de esquejes por bolsa","Baja raíz","Torcidos","Clasificación según su grado 1 ó A","Puntas quemadas","Base rajada","Trips","Bases amarillas","Heterosporium","Roseum","Daño mecánico","Babosa"],
+ fillers:["Número de cajas","Identificación de variedad","Ubicación de cajas","Embalaje troquelado","Etiquetas de identificación","Número de plántulas por bandeja","Baja raíz","Daño de raíz","Daño mecánico","Deshidratación","Elongación","Bacteria","Trips","Amarillamiento","Botrytis","Babosa","Poco anclaje","Desuniformidad"]};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=1)=>Number(n).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const q=new URLSearchParams(location.search),id=q.get('id'),vi=+(q.get('v')||0);
+const img=u=>u&&u.startsWith('http')?'/api/img?u='+encodeURIComponent(u):u;
+document.getElementById('pr').onclick=()=>window.print();
+(async()=>{try{
+ const rec=await (await fetch('/api/registro?id='+encodeURIComponent(id),{cache:'no-store'})).json();
+ let A={};try{const r=await fetch('/informes/'+id+'.json',{cache:'no-store'});if(r.ok)A=await r.json()}catch(e){}
+ const v=rec.vs[vi],f=v.f,IT=ITEMS[rec.fmt]||ITEMS.fillers,fl=rec.fmt!=='clavel';
+ const cnt={};let rev=0,units=0;for(const c of v.canas||[]){c.bol.forEach((b,bi)=>{units++;rev+=+((c.q||[])[bi])||0;for(const k in b)cnt[k]=(cnt[k]||0)+(+b[k]||0)})}
+ const tot=Object.values(cnt).reduce((a,b)=>a+b,0),pct=rev?tot/rev*100:0,F=v.fotos||[];
+ const defs=Object.entries(cnt).filter(([,n])=>n).map(([k,n])=>({k:+k,n:IT[k-1],v:n})).sort((a,b)=>b.v-a.v);
+ const ph=i=>F[i]?img(F[i].src):'';
+ const prod=f.prod||(fl?'Fillers':'Clavel');
+ const ev=A.evidencia||[],evMax=Math.max(1,...ev.map(e=>e.fotos.length));
+ const dMax=Math.max(1,...defs.map(d=>d.v));
+ const desu=(ev.find(e=>/desunif/i.test(e.n))||{fotos:[]}).fotos.length;
+ const html=`<div class="page">
+ <div class="hd"><small>FLORES UBATÉ S.A.S · MIPE · INFORME DE ASEGURAMIENTO DE MATERIAL VEGETAL</small><h1>${esc(A.titulo||('Aseguramiento '+prod+' '+f.var))}</h1><p>${esc(A.foco?('Enfoque: '+A.foco):'Resumen del aseguramiento')}</p></div>
+ <div class="meta"><div><span>Producto</span><b>${esc(prod)}</b></div><div><span>Variedad</span><b>${esc(f.var)}</b></div><div><span>Fecha</span><b>${esc(f.fecha)}</b></div><div><span>Semana</span><b>${esc(f.semana)}</b></div>
+ <div><span>Responsable</span><b>${esc(f.resp)}</b></div><div><span>${fl?'Plántulas recibidas':'Esquejes recibidos'}</span><b>${fmt(+f.esq||0,0)}</b></div><div><span>Muestra</span><b>${fl?esc(f.pct||5)+' % · '+units+' bandejas':units+' bolsas'}</b></div><div><span>Fotos de evidencia</span><b>${F.length}</b></div></div>
+ ${A.conclusion?`<div class="concl">${esc(A.conclusion)}</div>`:''}
+ <div class="kpis"><div><b>${fmt(rev,0)}</b><span>${fl?'Plántulas revisadas':'Esquejes revisados'}</span></div><div><b>${tot}</b><span>Defectos registrados</span></div><div><b>${fmt(pct,2)} %</b><span>Defectuosos</span></div><div><b>${desu||'–'}</b><span>Fotos que muestran desuniformidad</span></div></div>
+ ${A.indicadores?`<h2>Planta vigorosa frente a planta retrasada</h2><p class="sub">Comparación de las plántulas de una misma bandeja.</p>
+ <div class="chart">${A.indicadores.map(x=>{const m=Math.max(x.v,x.r)*1.15;return`<div class="crow"><div class="lb">${esc(x.n)}</div><div class="bars"><div class="bx"><i style="width:${x.v/m*100}%;background:var(--leaf)"></i><em>${fmt(x.v,x.v%1?1:0)} ${esc(x.u)}</em></div><div class="bx"><i style="width:${x.r/m*100}%;background:var(--pink)"></i><em>${fmt(x.r,x.r%1?1:0)} ${esc(x.u)}</em></div></div></div>`}).join('')}
+ <div class="legend"><span><i style="background:var(--leaf)"></i>Planta vigorosa</span><span><i style="background:var(--pink)"></i>Planta retrasada</span></div><p class="note">${esc(A.nota_indicadores||'')}</p></div>`:''}
+ </div>
+ ${A.comparaciones?`<div class="page"><h2 style="margin-top:0">Comparación fotográfica</h2><p class="sub">Plántulas de la misma bandeja puestas lado a lado.</p><div class="cmp">${A.comparaciones.map(c=>`<div class="card"><img src="${ph(c.a)}" alt=""><div><span class="tag">Foto ${c.a+1}</span><b>${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div></div>`).join('')}</div>
+ ${A.galeria?`<h2>Desuniformidad en bandeja</h2><p class="sub">Vista de las bandejas: alturas y vigor distintos dentro de la misma canastilla.</p><div class="gal">${A.galeria.map(i=>`<figure><img src="${ph(i)}" alt=""><figcaption>Foto ${i+1}${F[i]&&F[i].nota?' · '+esc(F[i].nota):''}</figcaption></figure>`).join('')}</div>`:''}</div>`:''}
+ <div class="page">
+ ${ev.length?`<h2 style="margin-top:0">Hallazgos documentados en las fotos</h2><p class="sub">Número de fotos que muestran cada hallazgo (una foto puede mostrar más de uno).</p>
+ <div class="chart">${ev.map(e=>`<div class="crow"><div class="lb">${esc(e.n)}</div><div class="bx"><i style="width:${e.fotos.length/evMax*85}%;background:${/desunif/i.test(e.n)?'var(--pink)':'var(--leaf)'}"></i><em>${e.fotos.length} fotos</em></div></div>`).join('')}</div>`:''}
+ <h2>Defectos registrados en la revisión</h2><p class="sub">${fmt(rev,0)} ${fl?'plántulas':'esquejes'} revisados en ${units} ${fl?'bandejas':'bolsas'}.</p>
+ <div class="chart">${defs.map(d=>`<div class="crow"><div class="lb">${d.k}. ${esc(d.n)}</div><div class="bx"><i style="width:${d.v/dMax*85}%;background:var(--ochre)"></i><em>${d.v} · ${fmt(rev?d.v/rev*100:0,1)} %</em></div></div>`).join('')||'<p>Sin defectos registrados.</p>'}</div>
+ <table><thead><tr><th>Ítem</th><th style="text-align:right">Defectos</th><th style="text-align:right">% sobre revisadas</th></tr></thead><tbody>${defs.map(d=>`<tr><td>${d.k}. ${esc(d.n)}</td><td class="n">${d.v}</td><td class="n">${fmt(rev?d.v/rev*100:0,2)} %</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${tot}</b></td><td class="n"><b>${fmt(pct,2)} %</b></td></tr></tbody></table>
+ ${A.otros?`<h2>Otros hallazgos</h2><div class="gal">${A.otros.map(i=>`<figure><img src="${ph(i)}" alt=""><figcaption>Foto ${i+1}${F[i]&&F[i].causa?' · '+esc(IT[F[i].causa-1]):''}</figcaption></figure>`).join('')}</div>`:''}
+ ${A.recomendaciones?`<h2>Recomendaciones</h2><ol>${A.recomendaciones.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:''}
+ <div class="firma"><div>Firma responsable revisión: ${esc(f.firma||f.resp)}</div><span>Generado ${new Date().toLocaleDateString('es-CO')}</span></div>
+ </div>`;
+ document.getElementById('out').innerHTML=html;document.title=(A.titulo||'Informe')+' · '+f.fecha;
+ document.getElementById('st').textContent='Informe listo · para PDF toca el botón y elige "Guardar como PDF"';
+}catch(e){document.getElementById('st').textContent='No se pudo cargar el informe'}})();
+}
+</script></body></html>

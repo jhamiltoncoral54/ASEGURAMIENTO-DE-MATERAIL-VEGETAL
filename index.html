@@ -128,7 +128,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 
 <section class="card"><h2>Historial en este celular</h2><p class="hint">Se guarda solo en este celular, en el almacenamiento ampliado del navegador. <span id="space"></span></p><button class="btn" id="bPull" style="max-width:none;width:100%;margin-bottom:10px">☁ Recuperar aseguramientos desde la nube</button><div id="hist"></div></section>
 </main>
-<div class="bar"><button id="bNew">Nuevo</button><button id="bCopy">Copiar para Excel</button><button id="bPdf">PDF</button><button id="bSave" class="pri">Guardar</button></div>
+<div class="bar"><button id="bNew">Nuevo</button><button id="bCopy">Copiar para Excel</button><button id="bPdf">PDF</button><button id="bInf">Informe</button><button id="bSave" class="pri">Guardar</button></div>
 <div class="toast" id="toast"></div>
 <div id="aiDlg" class="dlg" hidden><div class="dlgc" style="max-width:560px"><h2>Aseguramiento automático</h2>
 <div class="grid"><div><label for="aiProd">Producto</label><select id="aiProd"><option value="">Detectar automáticamente</option><option>Clavel</option><option>Limonium</option><option>Sinensis</option><option>Statice</option><option>Otro filler</option></select></div>
@@ -156,8 +156,8 @@ clavel:{key:'clavel',name:'Clavel',sub:'Flores Ubaté S.A.S · MIPE · basado en
  ITEMS:["Número de canastilla","Identificación de variedad","Ubicación de canastillas","Almacenamiento sin raíz máx 12 sem","Almacenamiento con raíz máx 4 sem","Número de bolsas por canastilla","Plástico troquelado","Etiquetas de identificación","Número de esquejes por bolsa","Baja raíz","Torcidos","Clasificación según su grado 1 ó A","Puntas quemadas","Base rajada","Trips","Bases amarillas","Heterosporium","Roseum","Daño mecánico","Babosa"],
  q:9,GRP:[["Calidad",[10,11,12,13,14]],["Sanidad 1",[15,16,17]],["Sanidad 2",[18,19,20]]],big:'Canastilla',sm:'Bolsa',pl:'esquejes',rec:'Esquejes recibidos',can:'Canastillas recibidas',qL:'Número de esquejes en la bolsa',rev:'Esquejes revisados'},
 fillers:{key:'fillers',name:'Fillers',sub:'Flores Ubaté S.A.S · MIPE · aseguramiento de despachos de material vegetal · Versión 2',title:'Aseguramiento material vegetal fillers',
- ITEMS:["Número de cajas","Identificación de variedad","Ubicación de cajas","Embalaje troquelado","Etiquetas de identificación","Número de plántulas por bandeja","Baja raíz","Daño de raíz","Daño mecánico","Deshidratación","Elongación","Bacteria","Trips","Amarillamiento","Botrytis","Babosa","Poco anclaje"],
- q:6,GRP:[["Calidad",[7,8,9,10,11,12,13,14]],["Sanidad",[15,16,17]]],big:'Muestra',sm:'Bandeja',pl:'plántulas',rec:'Plántulas recibidas',can:'Plántulas por bandeja',qL:'Número de plántulas en la bandeja',rev:'Plántulas revisadas'}};
+ ITEMS:["Número de cajas","Identificación de variedad","Ubicación de cajas","Embalaje troquelado","Etiquetas de identificación","Número de plántulas por bandeja","Baja raíz","Daño de raíz","Daño mecánico","Deshidratación","Elongación","Bacteria","Trips","Amarillamiento","Botrytis","Babosa","Poco anclaje","Desuniformidad"],
+ q:6,GRP:[["Calidad",[7,8,9,10,11,12,13,14,18]],["Sanidad",[15,16,17]]],big:'Muestra',sm:'Bandeja',pl:'plántulas',rec:'Plántulas recibidas',can:'Plántulas por bandeja',qL:'Número de plántulas en la bandeja',rev:'Plántulas revisadas'}};
 let FM=FMTS.clavel,ITEMS=FM.ITEMS,GRP=FM.GRP,D=[];
 const setFmt=k=>{FM=FMTS[k]||FMTS.clavel;ITEMS=FM.ITEMS;GRP=FM.GRP;D=GRP.flatMap(g=>g[1]);D0=D[0]};let D0=10;setFmt('clavel');
 const TAB=[[500,2,1,1,0],[1200,3,2,1,1],[3200,5,3,2,1],[9000,7,4,3,2],[18000,11,5,5,3],[36000,15,6,7,4],[72000,19,7,9,5],[110000,23,8,10,6],[150000,27,9,12,6],[Infinity,34,10,15,8]];
@@ -262,6 +262,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
  else if(d.vr){if(Date.now()-(window._vr||0)>3000){window._vr=Date.now();toast('Toca otra vez para quitar esta variedad');return}R.vs.splice(R.cur,1);R.cur=Math.max(0,R.cur-1);S=R.vs[R.cur];load();toast('Variedad quitada')}
  else if(d.o!=null){setR(JSON.parse(JSON.stringify(LS.get('hist',[])[d.o])));load();scrollTo(0,0);toast('Registro abierto')}
  else return;draft()});
+$('bInf').onclick=()=>{if(!CLOUD){toast('Disponible en el link de Vercel');return}syncNow();location.href='/informe.html?id='+R.id+'&v='+R.cur};
 $('bNew').onclick=()=>pickFmt(k=>{setR(newR(k));load();draft();scrollTo(0,0);toast('Nuevo aseguramiento '+FM.name)});
 $('fmtChip').onclick=()=>pickFmt(k=>{if(k==R.fmt)return;setR(newR(k));load();draft();scrollTo(0,0);toast('Formato '+FM.name)});
 const CLOUD=location.protocol.startsWith('http')&&!/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname);

@@ -1,7 +1,7 @@
 import { generateText } from 'ai';
 
 const CLAVEL = { 9: 'Número de esquejes por bolsa', 10: 'Baja raíz', 11: 'Torcidos', 12: 'Clasificación según su grado 1 ó A', 13: 'Puntas quemadas', 14: 'Base rajada', 15: 'Trips', 16: 'Bases amarillas', 17: 'Heterosporium', 18: 'Roseum', 19: 'Daño mecánico', 20: 'Babosa' };
-const FILLERS = { 6: 'Número de plántulas por bandeja', 7: 'Baja raíz', 8: 'Daño de raíz', 9: 'Daño mecánico', 10: 'Deshidratación', 11: 'Elongación', 12: 'Bacteria', 13: 'Trips', 14: 'Amarillamiento', 15: 'Botrytis', 16: 'Babosa', 17: 'Poco anclaje' };
+const FILLERS = { 6: 'Número de plántulas por bandeja', 7: 'Baja raíz', 8: 'Daño de raíz', 9: 'Daño mecánico', 10: 'Deshidratación', 11: 'Elongación', 12: 'Bacteria', 13: 'Trips', 14: 'Amarillamiento', 15: 'Botrytis', 16: 'Babosa', 17: 'Poco anclaje', 18: 'Desuniformidad' };
 const list = o => Object.entries(o).map(([k, v]) => `${k}. ${v}`).join('\n');
 
 const SYSTEM = `Eres un inspector fitosanitario experto (MIPE) de una finca de flores en Colombia. Analizas fotos de material vegetal (esquejes de clavel o plántulas de fillers: Limonium, Sinensis, Statice) y la nota del inspector para diligenciar el formato de aseguramiento.
