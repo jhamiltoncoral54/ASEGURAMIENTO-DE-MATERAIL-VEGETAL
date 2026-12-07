@@ -50,7 +50,7 @@ td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 ol{padding-left:20px;margin:6px 0}ol li{margin:5px 0}
 .firma{margin-top:40px;display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5px}
-.firma div{border-top:1px solid var(--ink);padding-top:4px;min-width:260px}
+.firma .fm{min-width:260px}.firma .fm img{display:block;height:62px;max-width:240px;object-fit:contain;margin-bottom:-6px}.firma .fm span{display:block;border-top:1px solid var(--ink);padding-top:4px}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:end}.gchart{position:relative;display:flex;gap:18px;align-items:flex-end;justify-content:center;height:240px;padding:0 10px}.gcol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}.gcol i{display:block;width:100%;max-width:64px;border-radius:6px 6px 0 0}.gcol em{font-style:normal;font-weight:700;font-size:13px}.gcol span{font-size:12px;color:var(--mut)}.gbase{position:absolute;left:0;right:0;bottom:22px;border-top:2px solid var(--ink)}.grow figure{margin:0}.grow img{width:100%;border-radius:8px;display:block}.grow figcaption{font-size:11px;color:var(--mut)}
 .donuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.dn{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;break-inside:avoid}.dn svg{width:150px;height:150px;flex:none}.dn ul{list-style:none;margin:0;padding:0;font-size:12.5px;flex:1}.dn li{display:flex;align-items:center;gap:6px;margin:5px 0}.dn li i{width:12px;height:12px;border-radius:2px;flex:none}.dn li b{margin-left:auto;white-space:nowrap}
 .pb{break-before:page}
@@ -71,6 +71,8 @@ document.getElementById('pr').onclick=()=>window.print();
 (async()=>{try{
  const rec=await (await fetch('/api/registro?id='+encodeURIComponent(id),{cache:'no-store'})).json();
  let A={};try{const r=await fetch('/informes/'+id+'.json',{cache:'no-store'});if(r.ok)A=await r.json()}catch(e){}
+ let SIG='';try{SIG=await new Promise(ok=>{const q=indexedDB.open('aseguramiento',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{try{const g=q.result.transaction('kv').objectStore('kv').get('sig');g.onsuccess=()=>ok(g.result===undefined?null:g.result);g.onerror=()=>ok(null)}catch(e){ok(null)}};q.onerror=()=>ok(null)})}catch(e){SIG=null}
+ if(SIG==null){try{const t=await (await fetch('/',{cache:'no-store'})).text();SIG=(t.match(/SIG0='(data:image\/[^']+)'/)||[])[1]||''}catch(e){SIG=''}}
  const v=rec.vs[vi],f=v.f,IT=ITEMS[rec.fmt]||ITEMS.fillers,fl=rec.fmt!=='clavel';
  const cnt={};let rev=0,units=0;for(const c of v.canas||[]){c.bol.forEach((b,bi)=>{units++;rev+=+((c.q||[])[bi])||0;for(const k in b)cnt[k]=(cnt[k]||0)+(+b[k]||0)})}
  const tot=Object.values(cnt).reduce((a,b)=>a+b,0),pct=rev?tot/rev*100:0,F=v.fotos||[];
@@ -121,7 +123,7 @@ document.getElementById('pr').onclick=()=>window.print();
  <table><thead><tr><th>Ítem</th><th style="text-align:right">Defectos</th><th style="text-align:right">% sobre revisadas</th></tr></thead><tbody>${defs.map(d=>`<tr><td>${d.k}. ${esc(d.n)}</td><td class="n">${d.v}</td><td class="n">${fmt(rev?d.v/rev*100:0,2)} %</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${tot}</b></td><td class="n"><b>${fmt(pct,2)} %</b></td></tr></tbody></table>
  ${A.otros?`<h2>Otros hallazgos</h2><div class="gal">${A.otros.map(i=>`<figure><img src="${pm(i)}" alt=""><figcaption>Foto ${i+1}${cap(i)?' · '+esc(cap(i)):''}</figcaption></figure>`).join('')}</div>`:''}
  ${A.recomendaciones?`<h2>Recomendaciones</h2><ol>${A.recomendaciones.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:''}
- <div class="firma"><div>Firma responsable revisión: ${esc(f.firma||f.resp)}</div><span>Generado ${new Date().toLocaleDateString('es-CO')}</span></div>
+ <div class="firma"><div class="fm">${SIG?`<img src="${SIG}" alt="Firma">`:''}<span>Firma responsable revisión: ${esc(f.firma||f.resp)}</span></div><span>Generado ${new Date().toLocaleDateString('es-CO')}</span></div>
  </div>`;
  document.getElementById('out').innerHTML=html;document.title=(A.titulo||'Informe')+' · '+f.fecha;
  document.getElementById('st').textContent='Informe listo · para PDF toca el botón y elige "Guardar como PDF"';
