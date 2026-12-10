@@ -89,9 +89,8 @@ document.getElementById('pr').onclick=()=>window.print();
   (lab[i]||[]).forEach(l=>{const fs=Math.round(W/26);x.font=`bold ${fs}px Arial`;const tw=x.measureText(l.t).width+fs;const lx=Math.max(2,Math.min(W-tw-2,l.x*W-tw/2)),ly=l.y*H-fs*.8;x.fillStyle=/retras/i.test(l.t)?'#c2185b':'#1f6b45';x.fillRect(lx,ly,tw,fs*1.6);x.fillStyle='#fff';x.textAlign='center';x.fillText(l.t,lx+tw/2,ly+fs*1.15)});
   ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>ok(img(F[i].src));im.src=img(F[i].src)});
  const need=[...new Set([...(A.comparaciones||[]).map(c=>c.a),...(A.galeria||[]),...(A.otros||[]),...(A.crecimiento?[A.crecimiento.foto]:[]),...(generic?allF:[])])];
- document.getElementById('st').textContent='Señalando causas en las fotos…';
- await Promise.all(need.map(async i=>{MK[i]=await mark(i)}));
- const pm=i=>MK[i]||ph(i);
+ (window.MKF=window.MKF||{})[vi]=mark;
+ const pm=i=>`${ph(i)}" data-vi="${vi}" data-i="${i}`;
  const cap=i=>{const t=[];if(F[i]&&F[i].causa)t.push(IT[F[i].causa-1]);if(F[i]&&F[i].nota)t.push(F[i].nota.trim());return t.join(' · ')};
  const prod=f.prod||(fl?'Fillers':'Clavel');
  const ev=A.evidencia||[],evMax=Math.max(1,...ev.map(e=>e.fotos.length));
@@ -150,7 +149,11 @@ document.getElementById('pr').onclick=()=>window.print();
  const sel=q.has('v')?[vi]:rec.vs.map((x,i)=>[x,i]).filter(([x])=>x.f.var||x.f.esq||(x.fotos||[]).length).map(([,i])=>i);
  let out='';for(const i of sel){document.getElementById('st').textContent=`Preparando ${rec.vs[i].f.var||'variedad'}…`;out+=await buildVar(i)}
  document.getElementById('out').innerHTML=out;const f0=rec.vs[sel[0]].f;document.title=(A0.titulo||('Informe '+(f0.prod||'')+' '+(sel.length>1?sel.length+' variedades':f0.var)))+' · '+f0.fecha;
- document.getElementById('st').textContent='Informe listo · para PDF toca el botón y elige "Guardar como PDF"';
+ const L=[...document.querySelectorAll('img[data-i]')];let done=0;const pr=document.getElementById('pr');pr.disabled=true;pr.style.opacity=.6;
+ const st=document.getElementById('st');const upd=()=>st.textContent=`Señalando causas en las fotos… ${done}/${L.length}`;upd();
+ const cache={};const work=async()=>{while(L.length){const el=L.shift();const k=el.dataset.vi+'_'+el.dataset.i;try{cache[k]=cache[k]||window.MKF[el.dataset.vi](+el.dataset.i);const u=await cache[k];if(u)el.src=u}catch(e){}done++;upd()}};
+ const total=L.length;await Promise.all([work(),work(),work()]);done=total;
+ pr.disabled=false;pr.style.opacity=1;st.textContent='Informe listo · para PDF toca el botón y elige "Guardar como PDF"';
 }catch(e){document.getElementById('st').textContent='No se pudo cargar el informe'}})();
 }
 </script></body></html>
