@@ -61,7 +61,7 @@ ol{padding-left:20px;margin:6px 0}ol li{margin:5px 0}
 @media(max-width:640px){.donuts{grid-template-columns:1fr}.grow{grid-template-columns:1fr}.page{padding:22px 16px}.hd{margin:-22px -16px 18px;padding:18px 16px}.meta,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.crow{grid-template-columns:1fr}h1{font-size:24px}}
 @media print{@page{size:letter;margin:12mm}body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;max-width:none;padding:0}.hd{margin:0 0 18px;padding:18px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card img{max-height:250px}}
 </style></head><body>
-<div class="bar"><span id="st">Cargando informe…</span><span style="display:flex;gap:8px"><button id="pr">Descargar PDF</button><button id="pp" style="background:#fff;color:#14201a">Imprimir</button></span></div>
+<div class="bar"><span id="st">Cargando informe…</span><span style="display:flex;gap:8px"><button id="pr">⬇ Descargar PDF</button><button id="pp" style="background:#fff;color:#14201a">Imprimir</button></span></div>
 <main id="out"></main>
 <script>
 {
@@ -77,13 +77,13 @@ document.getElementById('pr').onclick=async()=>{const st=document.getElementById
  const name=(document.title||'Informe').replace(/[\\/:*?"<>|·]+/g,' ').replace(/\s+/g,'_').slice(0,90)+'.pdf';
  try{const doc=new jspdf.jsPDF({unit:'mm',format:'letter',compress:true}),PW=215.9,PH=279.4,M=12,CW=PW-2*M,TOP=M,BOT=PH-M-4;
   const pages=[...document.querySelectorAll('#out>.page')];const inner=pages[0].clientWidth-64,k=CW/inner;let y=TOP,fresh=true,started=false;
-  const shot=async el=>{const cv=await html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false});return{u:cv.toDataURL('image/jpeg',.9),w:el.offsetWidth*k,h:el.offsetHeight*k}};
+  let PC=null,PR=null;const SC=2;const shot=async el=>{const r=el.getBoundingClientRect(),sx=Math.max(0,(r.left-PR.left)*SC),sy=Math.max(0,(r.top-PR.top)*SC),sw=Math.min(PC.width-sx,r.width*SC),sh=Math.min(PC.height-sy,r.height*SC);const c=document.createElement('canvas');c.width=Math.max(1,sw);c.height=Math.max(1,sh);c.getContext('2d').drawImage(PC,sx,sy,sw,sh,0,0,sw,sh);return{u:c.toDataURL('image/jpeg',.9),w:r.width*k,h:r.height*k}};
   const newPage=()=>{if(started)doc.addPage();started=true;y=TOP;fresh=true};
   const put=(im,x,gap=3.5)=>{doc.addImage(im.u,'JPEG',x,y,im.w,im.h,undefined,'FAST')};
   const place=async(el,keep=0)=>{const im=await shot(el);let w=Math.min(im.w,CW),h=im.h*w/im.w;if(h>BOT-TOP){w=w*(BOT-TOP)/h;h=BOT-TOP}if(!fresh&&y+h+keep>BOT)newPage();doc.addImage(im.u,'JPEG',M+(el.classList.contains('hd')?0:0),y,w,h,undefined,'FAST');y+=h+4;fresh=false};
   const grid=async(items,cols)=>{const gap=4,cw=(CW-gap*(cols-1))/cols;for(let a=0;a<items.length;a+=cols){const row=[];for(const it of items.slice(a,a+cols)){const im=await shot(it);row.push({...im,h:im.h*cw/im.w,w:cw})}const rh=Math.max(...row.map(r=>r.h));if(!fresh&&y+rh>BOT)newPage();row.forEach((r,c)=>doc.addImage(r.u,'JPEG',M+c*(cw+gap),y,r.w,r.h,undefined,'FAST'));y+=rh+4;fresh=false}};
-  for(let n=0;n<pages.length;n++){newPage();const kids=[...pages[n].children];
-   for(let q=0;q<kids.length;q++){const el=kids[q];st.textContent=`Generando PDF… sección ${n+1} de ${pages.length}`;if(!el.offsetHeight)continue;
+  for(let n=0;n<pages.length;n++){st.textContent=`Generando PDF… sección ${n+1} de ${pages.length}`;pages[n].scrollIntoView();PR=pages[n].getBoundingClientRect();PC=await html2canvas(pages[n],{scale:SC,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:-window.scrollY});PR=pages[n].getBoundingClientRect();newPage();const kids=[...pages[n].children];
+   for(let q=0;q<kids.length;q++){const el=kids[q];if(!el.offsetHeight)continue;
     if(el.matches('.gal'))await grid([...el.children],3);
     else if(el.matches('.cmp'))await grid([...el.children],2);
     else if(el.matches('.donuts'))await grid([...el.children],2);
@@ -177,7 +177,7 @@ document.getElementById('pr').onclick=async()=>{const st=document.getElementById
  const st=document.getElementById('st');const upd=()=>st.textContent=`Señalando causas en las fotos… ${done}/${L.length}`;upd();
  const cache={};const work=async()=>{while(L.length){const el=L.shift();const k=el.dataset.vi+'_'+el.dataset.i;try{cache[k]=cache[k]||window.MKF[el.dataset.vi](+el.dataset.i);const u=await cache[k];if(u)el.src=u}catch(e){}done++;upd()}};
  const total=L.length;await Promise.all([work(),work(),work()]);done=total;
- pr.disabled=false;pr.style.opacity=1;st.textContent='Informe listo · para PDF toca el botón y elige "Guardar como PDF"';
+ pr.disabled=false;pr.style.opacity=1;st.textContent='Informe listo · toca "Descargar PDF" para bajar el archivo';if(q.has('descargar'))pr.click();
 }catch(e){document.getElementById('st').textContent='No se pudo cargar el informe'}})();
 }
 </script></body></html>
