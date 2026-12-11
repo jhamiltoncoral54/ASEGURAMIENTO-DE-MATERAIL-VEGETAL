@@ -87,7 +87,7 @@ document.getElementById('pr').onclick=async()=>{const st=document.getElementById
     if(el.matches('.gal'))await grid([...el.children],2);
     else if(el.matches('.cmp'))await grid([...el.children],2);
     else if(el.matches('.donuts'))await grid([...el.children],2);
-    else if(el.matches('h2')){const nx=kids[q+1]&&kids[q+1].matches('.sub')?kids[q+1]:null;const after=kids[q+(nx?2:1)];const need=(el.offsetHeight+(nx?nx.offsetHeight:0)+Math.min(after?after.offsetHeight:0,220))*k;if(!fresh&&y+need>BOT)newPage();await place(el);if(nx){await place(nx);q++}}
+    else if(el.matches('h2')){const nx=kids[q+1]&&kids[q+1].matches('.sub')?kids[q+1]:null;const after=kids[q+(nx?2:1)];const ah=after?(after.matches('.gal,.cmp,.donuts')&&after.firstElementChild?after.firstElementChild.offsetHeight*(after.matches('.gal,.cmp,.donuts')?736/after.firstElementChild.offsetWidth/(after.matches('.gal,.cmp,.donuts')?2:1):1):Math.min(after.offsetHeight,220)):0;const need=(el.offsetHeight+(nx?nx.offsetHeight:0))*k+ah*k;if(!fresh&&y+need>BOT)newPage();await place(el);if(nx){await place(nx);q++}}
     else await place(el)}}
   const tp=doc.getNumberOfPages();for(let p=1;p<=tp;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120);doc.text('Flores Ubaté S.A.S · MIPE',M,PH-5);doc.text(`Página ${p} de ${tp}`,PW-M,PH-5,{align:'right'})}
   doc.save(name);st.textContent=`PDF descargado: ${name} (${tp} páginas)`}
