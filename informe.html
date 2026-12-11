@@ -2,7 +2,8 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Informe de aseguramiento</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--leaf:#1f6b45;--leafbg:#e4f2e9;--pink:#c2185b;--pinkbg:#fde7ef;--ochre:#a15c00;--ink:#14201a;--mut:#5b6b61;--line:#dfe7e0}
@@ -55,7 +56,7 @@ ol{padding-left:20px;margin:6px 0}ol li{margin:5px 0}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:end}.gchart{position:relative;display:flex;gap:18px;align-items:flex-end;justify-content:center;height:240px;padding:0 10px}.gcol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}.gcol i{display:block;width:100%;max-width:64px;border-radius:6px 6px 0 0}.gcol em{font-style:normal;font-weight:700;font-size:13px}.gcol span{font-size:12px;color:var(--mut)}.gbase{position:absolute;left:0;right:0;bottom:22px;border-top:2px solid var(--ink)}.grow figure{margin:0}.grow img{width:100%;border-radius:8px;display:block}.grow figcaption{font-size:11px;color:var(--mut)}
 .donuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.dn{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;break-inside:avoid}.dn svg{width:150px;height:150px;flex:none}.dn ul{list-style:none;margin:0;padding:0;font-size:12.5px;flex:1}.dn li{display:flex;align-items:center;gap:6px;margin:5px 0}.dn li i{width:12px;height:12px;border-radius:2px;flex:none}.dn li b{margin-left:auto;white-space:nowrap}
 .lc{width:100%;height:auto;display:block;margin:6px 0}
-.pdfmode .page{box-shadow:none;margin:0 auto;max-width:780px}.pdfmode #out>.page:first-child{break-before:auto}
+.pdfmode .page{box-shadow:none}
 .pb{break-before:page}
 @media(max-width:640px){.donuts{grid-template-columns:1fr}.grow{grid-template-columns:1fr}.page{padding:22px 16px}.hd{margin:-22px -16px 18px;padding:18px 16px}.meta,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.crow{grid-template-columns:1fr}h1{font-size:24px}}
 @media print{@page{size:letter;margin:12mm}body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;max-width:none;padding:0}.hd{margin:0 0 18px;padding:18px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card img{max-height:250px}}
@@ -71,10 +72,18 @@ const fmt=(n,d=1)=>Number(n).toLocaleString('es-CO',{minimumFractionDigits:d,max
 const q=new URLSearchParams(location.search),id=q.get('id'),vi=+(q.get('v')||0);
 const img=u=>u&&u.startsWith('http')?'/api/img?u='+encodeURIComponent(u):u;
 document.getElementById('pp').onclick=()=>window.print();
-document.getElementById('pr').onclick=async()=>{const st=document.getElementById('st'),b=document.getElementById('pr');if(!window.html2pdf){window.print();return}
- b.disabled=true;st.textContent='Generando PDF… puede tardar un poco';document.body.classList.add('pdfmode');
+document.getElementById('pr').onclick=async()=>{const st=document.getElementById('st'),b=document.getElementById('pr');if(!window.html2canvas||!window.jspdf){window.print();return}
+ b.disabled=true;document.body.classList.add('pdfmode');scrollTo(0,0);
  const name=(document.title||'Informe').replace(/[\\/:*?"<>|·]+/g,' ').replace(/\s+/g,'_').slice(0,90)+'.pdf';
- try{await html2pdf().set({margin:[8,8,10,8],filename:name,image:{type:'jpeg',quality:.85},html2canvas:{scale:1.6,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'#out>.page~.page',avoid:['.card','figure','.dn','.crow','tr','.grow','.firma','svg']}}).from(document.getElementById('out')).save();st.textContent='PDF descargado: '+name}
+ try{const doc=new jspdf.jsPDF({unit:'mm',format:'letter',compress:true}),PW=215.9,PH=279.4,M=8,CW=PW-2*M,CH=PH-2*M;
+  const pages=[...document.querySelectorAll('#out>.page')];let first=true;
+  for(let n=0;n<pages.length;n++){st.textContent=`Generando PDF… página ${n+1} de ${pages.length}`;
+   const cv=await html2canvas(pages[n],{scale:1.5,useCORS:true,backgroundColor:'#ffffff',logging:false});
+   const pxPerMm=cv.width/CW,sliceH=Math.floor(CH*pxPerMm);
+   for(let y=0;y<cv.height;y+=sliceH){const h=Math.min(sliceH,cv.height-y);if(h<20)break;const c=document.createElement('canvas');c.width=cv.width;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,h);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+    if(!first)doc.addPage();first=false;doc.addImage(c.toDataURL('image/jpeg',.82),'JPEG',M,M,CW,h/pxPerMm,undefined,'FAST')}}
+  const tp=doc.getNumberOfPages();for(let k=1;k<=tp;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${k} de ${tp}`,PW-M,PH-3,{align:'right'})}
+  doc.save(name);st.textContent=`PDF descargado: ${name} (${tp} páginas)`}
  catch(e){st.textContent='No se pudo generar el PDF; usa Imprimir → Guardar como PDF'}
  document.body.classList.remove('pdfmode');b.disabled=false};
 (async()=>{try{
