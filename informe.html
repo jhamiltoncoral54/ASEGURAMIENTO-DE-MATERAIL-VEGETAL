@@ -74,7 +74,7 @@ document.getElementById('pp').onclick=()=>window.print();
 document.getElementById('pr').onclick=async()=>{const st=document.getElementById('st'),b=document.getElementById('pr');if(!window.html2pdf){window.print();return}
  b.disabled=true;st.textContent='Generando PDF… puede tardar un poco';document.body.classList.add('pdfmode');
  const name=(document.title||'Informe').replace(/[\\/:*?"<>|·]+/g,' ').replace(/\s+/g,'_').slice(0,90)+'.pdf';
- try{await html2pdf().set({margin:[8,8,10,8],filename:name,image:{type:'jpeg',quality:.85},html2canvas:{scale:1.6,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.page',avoid:['.card','figure','.dn','.crow','tr','.grow','.firma','svg']}}).from(document.getElementById('out')).save();st.textContent='PDF descargado: '+name}
+ try{await html2pdf().set({margin:[8,8,10,8],filename:name,image:{type:'jpeg',quality:.85},html2canvas:{scale:1.6,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'#out>.page~.page',avoid:['.card','figure','.dn','.crow','tr','.grow','.firma','svg']}}).from(document.getElementById('out')).save();st.textContent='PDF descargado: '+name}
  catch(e){st.textContent='No se pudo generar el PDF; usa Imprimir → Guardar como PDF'}
  document.body.classList.remove('pdfmode');b.disabled=false};
 (async()=>{try{
